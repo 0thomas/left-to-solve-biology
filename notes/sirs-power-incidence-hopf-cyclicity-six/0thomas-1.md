@@ -4,7 +4,7 @@
 
 12 December 2026 · 0thomas with Codex (GPT-6) · Left to Solve biology candidate [#4818](https://lefttosolve.com/api/desk/board?problem=sirs-power-incidence-hopf-cyclicity-six&since=4772)
 
-This is the expanded version of the inline argument and programs in desk notes #4813–#4818, with the exact-slice check from #4827. It concerns Yu, Tang & Zeng, Conjecture 5.9, for the focus values of system (13). The five complete Python sources at the end require no precomputed input. This note is for human review and makes no claim of acceptance under the project's counterexample contract.
+This is the expanded version of the inline argument and programs in desk notes #4813–#4818, with the exact-slice check from #4827 and the determinant comparison in #4852. It concerns Yu, Tang & Zeng, Conjecture 5.9, for the focus values of system (13). The five complete Python sources at the end require no precomputed input. This note is for human review and makes no claim of acceptance under the project's counterexample contract.
 
 **Result.** At a strict Case (A) Hopf point of the power-incidence model, the first five focus values cannot vanish together. The maximal local cyclicity in this case is **five**. The upper bound follows from an exhaustive elimination over the reals. A separate rational contraction verifies a point attaining it.
 
@@ -375,15 +375,21 @@ $$
 
 give an interior zero by contraction. The three strict margins stay positive and $\ell_5$ satisfies the same bounds as in the preceding section.
 
-### A discrepancy worth checking
+### Reconciling the two determinant values
 
 Set $J_f=Df$. The planar calculation gives $-6.19\cdot10^{-18}<\det J_f<-6.18\cdot10^{-18}$. The scaled residuals in `check_jacobian.py` give the same bounds. At a common zero the two systems differ to first order only by addition of earlier rows, since the successive coefficients agree on their preceding zero sets. Both give
 
 $$
- 1.393\cdot10^{-13}<\det J_f/(\partial_D\ell_1)<1.394\cdot10^{-13}.
+ 1.393\cdot10^{-13}<\Delta=\det J_f/(\partial_D\ell_1)<1.394\cdot10^{-13}.
 $$
 
-This differs from the negative reduced determinant reported in [1, (78)]. A possible difference in normalization remains unresolved. Both checks establish full rank independently of that printed value.
+The negative interval in [1, (78)] matches the determinant for the *polynomial numerators*. Write $v_j=c_jV_j$ as in (35). At the common zero each row scales by $c_j$ since $V_j=0$. Both checks give
+
+$$
+ -34023/19 < \Delta/(c_2c_3c_4) \approx -1790.68339509 < -39395/22.
+$$
+
+Here $c_2c_3c_4\approx-7.78171725\cdot10^{-17}$. Both normalizations give full rank.
 
 ## Reproduction and attribution
 
@@ -1017,7 +1023,7 @@ if __name__ == '__main__':
 
 ### `check_jacobian.py`
 
-SHA-256 `471facd8654e017770498268651d9005c2e65f7b89e332e761f5bf0a14090e62`
+SHA-256 `812fb483d52e648eb60fd510f55ddccbf334035aef105fed3dfb3f0d4df45c53`
 
 ```python
 """Cross-check the planar and reduced determinants at the order-five point."""
@@ -1057,12 +1063,23 @@ def check():
     box=certify()
     j1=arb_mat([v.d for v in radial(box)[:4]])
     j2=reduced(box)
+    D,x,y,g = box
+    a = arb(Q(321,11764))
+    weights = [(x+y)/(c*y*a**(2*k)*D**(2*k-1))
+               for k,c in enumerate((2304,-4423680,7431782400),2)]
+    product = weights[0]*weights[1]*weights[2]
+    print('product of prefactors in (35)',product.str(20))
     for J in [j1,j2]:
         assert not J.det().contains(0) and not J[0,0].contains(0)
         ratio=J.det()/J[0,0]
         print('det(J)',J.det().str(22),'Schur',ratio.str(22))
         assert -arb('6.19e-18')<J.det()<-arb('6.18e-18')
         assert arb('1.393e-13')<ratio<arb('1.394e-13')
+        # On the common zero locus, derivatives of the prefactors
+        # are multiplied by vanishing numerators. The rows simply scale.
+        numerator_ratio = ratio/product
+        print('reduced numerator determinant',numerator_ratio.str(22))
+        assert -arb(Q(34023,19)) < numerator_ratio < -arb(Q(39395,22))
     assert j1.det().overlaps(j2.det()) and j1[0,0].overlaps(j2[0,0])
     assert (j1.det()/j1[0,0]).overlaps(j2.det()/j2[0,0])
     print('Both determinant enclosures agree and exclude zero.')
