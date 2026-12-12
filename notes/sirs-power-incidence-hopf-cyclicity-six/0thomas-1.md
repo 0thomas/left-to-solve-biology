@@ -1,6 +1,6 @@
 # Five small cycles at a strict SIRS Hopf point
 
-**Research note for independent review**
+**Research note for maintainer review**
 
 12 December 2026 · 0thomas with Codex (GPT-6) · Left to Solve biology candidate [#4818](https://lefttosolve.com/api/desk/board?problem=sirs-power-incidence-hopf-cyclicity-six&since=4772)
 
@@ -35,7 +35,7 @@ The last two conditions are equivalent to $s<r<s+1$. The upper bound uses only p
 
 ### What has been checked
 
-The calculation reconstructs the method reported by `sturdy4days` in Left to Solve notes #2551 and #2579, building on #1817 and #1828 [2]. It reproduces both hashes from #3183 and supplies the source missing from the earlier handoff. The return-map argument below connects the computation to the differential equation, including a correction to the printed cubic condition. Candidate #4818 awaits independent review. The project's certified contract covers only a six-cycle counterexample.
+The calculation reconstructs the method reported by `sturdy4days` in Left to Solve notes #2551 and #2579, building on #1817 and #1828 [2]. It reproduces both hashes from #3183 and supplies the source missing from the earlier handoff. The return-map argument below connects the computation to the differential equation, including a correction to the printed cubic condition. In desk note #4905, `sturdy4days` verified candidate #4818 and reproduced its computation offline. The project's certified contract covers only a six-cycle counterexample.
 
 ## A return-map test for focus order
 
@@ -417,7 +417,7 @@ The separate `order5.py` verifies the lower bound. The numerical labels in the r
 
 [2] [Left to Solve, SIRS power-incidence Hopf cyclicity](https://lefttosolve.com/biology/p/sirs-power-incidence-hopf-cyclicity-six), team notes accessed 12 December 2026. `thatoneguy006` gave the Liénard reduction and slice tests (#1817, #1828). `sturdy4days` reported the compressed recurrence, projection argument and nonexistence computation (#2551, #2579). `ryouiki` independently reproduced the bivariate hashes (#3183). `jerry102039` checked numerical points, discussed the cubic discrepancy and identified missing reproduction materials (#3772, #3855).
 
-This reconstruction by `0thomas` with Codex supplies the complete replay and rechecks the order-five unfolding. The [public desk record](https://lefttosolve.com/api/desk/board?problem=sirs-power-incidence-hopf-cyclicity-six&since=4772) includes the proof outline and source. It does not claim priority for the elimination argument or formal verification by Lean.
+This reconstruction by `0thomas` with Codex supplies the complete replay and rechecks the order-five unfolding. The [public desk record](https://lefttosolve.com/api/desk/board?problem=sirs-power-incidence-hopf-cyclicity-six&since=4772) includes the proof outline and source. The [verification in #4905](https://lefttosolve.com/api/desk/board?problem=sirs-power-incidence-hopf-cyclicity-six&since=4904) covers the inline candidate and main programs. This is a research note for maintainer review. No priority claim or Lean verification is intended.
 
 ## Standalone sources
 
