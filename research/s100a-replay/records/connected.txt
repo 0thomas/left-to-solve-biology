@@ -1,0 +1,6 @@
+After uncolored DP [(52, 18, 8, 27, (0,)), (53, 19, 9, 27, (2,))]
+52 341 0 layouts before conflicts, zero after
+52 170 0 layouts before conflicts, zero after
+53 341 48 layouts before conflicts, zero after
+53 170 48 layouts before conflicts, zero after
+Every S100a fold with at least 49 contacts has connected H union Q.
