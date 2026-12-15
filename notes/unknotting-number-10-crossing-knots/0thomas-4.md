@@ -1,4 +1,4 @@
-# Two restrictions on two-change paths for ten unresolved knots
+# Three restrictions on two-change paths for ten unresolved knots
 
 **Partial result for review, 15 December 2026.** Let $K$ be any of the ten targets and let $U$ be the unknot. Suppose
 $$U\longrightarrow J\longrightarrow K$$
@@ -8,7 +8,9 @@ In particular, this rules out every intermediate with the same determinant as it
 
 There is a second restriction **without the divisibility hypothesis**. The hat Heegaard Floer rank of the intermediate double cover, and hence the reduced Khovanov rank, must reach the bound in §9 for the specified target. For example the bound for $10_{77}$ is 13 even at determinant one.
 
-The census result is in §§1–8 and the independent rank result in §§9–13. Each has a separate exact Python verifier at the end. Both results leave all ten ordinary unknotting numbers open.
+The third restriction concerns a first change from the target in **any closed three-braid diagram**, even if the second change occurs in an arbitrary diagram. Such a first change is impossible for $10_{47}$ and $10_{100}$. For $10_{79}$ it would require $c(J)\ge30$ and $\det J>25000$.
+
+The census result is in §§1–8, the rank result in §§9–13 and the braid result in §§14–16. Exact Python verifiers follow in Appendices A–C. All ten ordinary unknotting numbers remain open.
 
 ## 1. Scope and conventions
 
@@ -261,6 +263,108 @@ To see why $z=E\epsilon$ for edge signs suffices, compare a minimizer z with $z\
 For the cone test all b values have been scaled by $4pD$. A finite window suffices because a congruence failure at one sampled index excludes the proposed labeling, and counting only the maxima bracketed within the window gives a lower bound regardless of the tails. In the unit-order test the scale is $4D$. The checker compares its results to every entry of the table.
 
 This second calculation develops desk notes #9892, #10268, #10459 and #10519. No sign-off on the mathematical argument is implied by the integer checks. Neither restriction determines any of the ten unrestricted unknotting numbers.
+
+## 14. Restricting only the change out of the target
+
+Suppose now that the step $K\to J$ changes one letter of **some** three-braid representative, with no restriction at all on how $J\to U$ is performed. Then
+
+* $K=10_{47}$ and $K=10_{100}$ are impossible.
+* For $K=10_{79}$ one must have $\sigma(J)=0$, $\det J>25000$ and crossing number $c(J)\ge 30$.
+
+In particular the first two conclusions hold without a search bound on diagrams, determinants or intermediate knot types. The distinction from [PR 467](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/467) is that the second crossing can be in an arbitrary isotopic diagram with any number of strands. We give an independent trace calculation of the obstruction to making both changes inside the braid group used in the proof.
+
+Let $a=\sigma_1$, $b=\sigma_2$, $h=(ab)^3$, and $E$ be exponent sum. Use the standard map to $\mathrm{SL}_2(\mathbb Z)$ with
+$$a\mapsto\begin{pmatrix}1&1\\0&1\end{pmatrix},\qquad b\mapsto\begin{pmatrix}1&0\\-1&1\end{pmatrix}.$$
+Here are KnotInfo representatives, allowing mirrors, with their matrices $C$ written by rows.
+
+| $K$ | Word | $E$ | $C$ |
+|---|---|---:|---|
+| $10_{47}$ | $a^{-5}ba^{-2}b^2$ | $-4$ | $(40,-17),(-7,3)$ |
+| $10_{79}$ | $a^3 b^{-2}a^2 b^{-3}$ | $0$ | $(58,17),(17,5)$ |
+| $10_{100}$ | $a^{-3}ba^{-2}ba^{-2}b$ | $-4$ | $(56,-41),(-15,11)$ |
+
+By the [Birman–Menasco classification, restated in Jung, Theorem 4.10](https://arxiv.org/abs/2609.12295), it suffices to start with the listed conjugacy class or its word reversal. Indeed these knots have braid index three and the two words in the nontrivial flype case are reversals up to cycling. Reversing a word reverses the orientation of its closure up to rotation and commutes with changing a letter. This also handles the choice of knot orientation.
+
+Changing a letter amounts to right multiplication by a conjugate of $a^{2e}$, $e=\pm1$, by transporting the square past the suffix. This description survives arbitrary braid conjugation before or after a change. We may thus fix $C$ throughout. A second such change, even after another braid conjugation, gives a product with **two** conjugate squares.
+
+Use the normal form and signatures of [Greene, Propositions 2.1, 2.3 and 2.4](https://arxiv.org/abs/0902.1573), with negative signature for the positive trefoil. The targets have signatures $4,0,4$. A three-braid knot is either represented in normal form by $(ab)^n$ or by $h^d w$, with $w$ alternating in $a^{-1},b$, both present. The possible exponents after changing a letter are $-6,-2$ or $\pm2$. In the torus case these give a link or the unknot, both excluded since the targets are knots with $u(K)\ge2$. Otherwise
+$$\sigma(J)=2d-E(J),\qquad s(J)=E(J)-2\operatorname{sign}(d).$$
+Here $u(J)=1$ forces $|s(J)|\le2$, so $E(J)=-6$ is impossible. For the signature-four targets we need $\sigma(J)=2$, giving $E(J)=-2$ and $d=0$. For $10_{79}$, the signature change inequality gives $\sigma(J)\in\{0,-2e\}$ when $E(J)=2e$. Thus either $d=0$ or $d=e$ and $\sigma(J)=0$.
+
+If $d=0$, the normal form is an alternating closed three-braid diagram of $J$. By [Greene, Theorem 1.3](https://arxiv.org/abs/0902.1573) this diagram contains an unknotting crossing. Since the normal form was obtained by conjugation, the initial braid can now be followed by two conjugate squares to give an unknot closure. The next section excludes this. When $d=e$ the intermediate is quasi-alternating by the result of Baldwin quoted in the proof of Greene's Proposition 2.4. In particular its double cover is an L-space.
+
+## 15. A trace calculation for two conjugate squares
+
+Suppose the product has matrices $CAB$ in that order. The three unknot conjugacy classes have exponents $2,0,-2$. Our final exponent is divisible by four, so it must be zero and the unknot class is $ab^{-1}$. Hence $\operatorname{tr}(CAB)=3$. The signs $e,f$ of the two squares are both positive for $10_{47},10_{100}$ and opposite for $10_{79}$.
+
+Write $T=\operatorname{tr}(C)$ and $x=\operatorname{tr}(CA)$, $y=\operatorname{tr}(CB)$, $z=\operatorname{tr}(AB)$. For primitive columns $v,w$, the matrices act by $A=I+2e v\det(v,-)$ and $B=I+2f w\det(w,-)$. Thus
+$$x=T+2e Q_C(v),\quad y=T+2f Q_C(w),\quad z=2-4ef\det(v,w)^2,$$
+$$Q_C(u,v)=C_{21}u^2+(C_{22}-C_{11})uv-C_{12}v^2.$$
+All three forms are odd on primitive pairs. Thus $x,y\equiv1\bmod4$. Neither can be 1, by testing primitive residues modulo 41 for $10_{47}$ and modulo 5 for the other two (both signs for $10_{79}$).
+
+Put $F=2T+6$, $M=3T+4$, $H=T^2+12T+13$. The three-matrix trace identity gives
+$$x^2+y^2+z^2+xyz-F(x+y)-Mz+H=0.$$
+For example this follows by expanding the traces with $\operatorname{tr}A=\operatorname{tr}B=2$, $\det A=\det B=\det C=1$ and $\operatorname{tr}(CAB)=3$. The other roots in the separate variables are
+$$x'=F-yz-x,\quad y'=F-xz-y,\quad z'=M-xy-z.$$
+Each replacement is realizable up to exchanging $x,y$. Respectively replace $(A,B)$ by $(B,B^{-1}AB)$, $(ABA^{-1},A)$ or $(B,CAC^{-1})$. Direct substitution using $P+P^{-1}=\operatorname{tr}(P)I$ gives the displayed roots and preserves the total trace. The unordered signs are preserved. Choose a pair minimizing $|x|+|y|+|z|$. Then each coordinate has absolute value at most that of its other root.
+
+Here is an explicit bound for this minimum. Order the absolute values $l\le m\le r$. Apart from $z=\pm2$ we have $l\ge3$. Suppose $m\ge1000$. All linear coefficients have absolute value at most 205, so the equation forces $xyz<0$ by comparing $r^2+m^2$ to $205(r+2m)$. For the variable of absolute value $r$ the product of its two roots is at least $m^2-410m>0$. They thus have equal signs, and both have absolute value at least $r$. Evaluating this monic quadratic at $m$ with that sign gives a nonnegative value. Hence
+$$(l-2)m^2\le l^2+205(l+2m)+H\le lm+615m+5306.$$
+This implies $m^2-3m\le615m+5306$, impossible. Consequently $m<1000$ and the product bound gives $r^2\le 2\cdot1000^2+410000+5306<1600^2$.
+
+For $z=2$ the primitive columns are parallel. Opposite signs cancel and equal signs force $2x=T+3$, contrary to $x\equiv1\bmod4$ in those two rows. For $z=-2$ we have
+$$(x-y)^2-F(x+y)+T^2+18T+25=0.$$
+Completing the square in $x-y$ gives $2Fy\ge T^2+18T+25-F^2/4=12T+16>0$, and similarly $x>0$. Minimality and the positive products of the two pairs of roots now give $2|x-y|\le F$. Substitution bounds both coordinates by 1600 as well.
+
+Enumerate $z$ of the indicated square form and $x\equiv1\bmod4$ in this box. Solve the monic quadratic in $y$ by the discriminant. By symmetry of the necessary conditions take $x\le y$. Keep the minimality inequalities, the residue conditions for the other roots, and the requirement that $(2-z')ef$ be a square. The resulting triples are
+
+| $K$ | $(x,y,z)$ | Modulus excluding the first coordinate |
+|---|---|---:|
+| $10_{47}$ | $(-55,-19,-14), (-47,-7,-98), (-19,-19,-34)$ | 41 |
+| $10_{79}$ | $(-3,-3,38)$ | 3 |
+| $10_{100}$ | $(13,21,-34)$ | 5 |
+
+In each case $x=T+2eQ_C(v)$ fails on all primitive residues for the indicated modulus. This finishes the two signature-four cases and the alternating normal form case for $10_{79}$.
+
+## 16. The remaining three-braid case for $10_{79}$
+
+We can assume $e=1$. Indeed the symmetric matrix $C$ for this knot is conjugate to its inverse by $\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)$. This lifts to braid conjugacy between our word and its inverse, since both have exponent zero and the kernel of the map to $\mathrm{PSL}_2(\mathbb Z)$ is generated by $h$. Inverting the changed product and cycling negates the square sign and preserves unknotting number, crossing number and determinant up to mirror and reversal.
+
+The normal form in §14 has $d=1$, hence can be written $hw$ where $w$ uses $a,b^{-1}$ by interchanging the generators. If their counts are $A,B$ respectively, then $B=A+4$. Write $L=A+B$. Its matrix $W$ has positive entries, and $h$ maps to $-I$. The double cover has homology order
+$$p=2+\operatorname{tr}(W)=2-\operatorname{tr}(CA_v)=-61-2(17x^2-53xy-17y^2),$$
+where $A_v=I+2v\det(v,-)$ and $v=(x,y)^t$ is primitive. This uses the closed-braid Alexander formula at $-1$, equivalently the presentation $I-CA_v$ from the once-punctured torus open book of the cover. In particular $p\equiv1\bmod4$.
+
+Two elementary bounds make the calculation finite.
+
+1. The Jones polynomial in the variable $t$ has span $L$, so $c(J)\ge L$ by the Kauffman bracket span bound. To see the span, use Birman's closed three-braid formula
+$$V_{\widehat\beta}(t)=(-t^{1/2})^{E(\beta)}(t+t^{-1}+\operatorname{tr}\psi(\beta)),$$
+with the reduced Burau matrices $\psi(a)=\left(\begin{smallmatrix}-t&1\\0&1\end{smallmatrix}\right)$ and $\psi(b)=\left(\begin{smallmatrix}1&0\\t&-t\end{smallmatrix}\right)$. The formula also follows by checking the skein relation with the matrices and the six words $1,a,b,ab,ba,aba$, which span by the braid and quadratic relations. At $t=-q$ both $\psi(a)$ and $\psi(b^{-1})$ have nonnegative Laurent coefficients. The trace of their product has extremes $-B,A$ by the two diagonal paths. Multiplication by $\psi(h)=t^3I$ shifts these to $-B+3,A+3$, strictly outside $[-1,1]$. Thus the other terms cannot interfere.
+2. Both letter matrices at $-1$ have operator norm $\phi=(1+\sqrt5)/2$. The positive larger eigenvalue of $W$ is at most $\phi^L$ and the smaller is its reciprocal. If $L\le28$ this gives $p\le 2+\phi^{28}+\phi^{-28}=710649$.
+
+Consequently any failure of $p>25000$ or $c(J)\ge30$ has $p\le710649$ and either $p\le25000$ or $L\le28$, since $L$ is even.
+
+We may replace $v$ by $\pm C^jv$ by conjugation. In an orthonormal eigenbasis of $C$ write its coordinates as $u_1,u_2$. The eigenvalues are $\lambda,\lambda^{-1}$ with $\lambda>1$ and sum 63. We have
+$$\sqrt{3965}\,|u_1u_2|=|\det(v,Cv)|=(p+61)/2.$$
+Choose $j$ so that $\lambda^{-1}\le |u_1/u_2|\le\lambda$, possible since the ratio changes by $\lambda^2$ per step. Then $x^2+y^2\le63|u_1u_2|$, so
+$$3965[2(x^2+y^2)]^2\le63^2(p+61)^2.$$
+The code uses $\sqrt{3965}>62$ to set the loop limits, takes $x\ge0$, and checks this exact inequality. It constructs the corresponding conjugate square by the Euclidean algorithm. Each subtraction in the reduction of the column is undone by the appropriate braid generator. A primitive coordinate axis gives $a^2$ or $b^2$.
+
+For clarity, normal form extraction only uses the presentation $B_3=\langle X,Y\mid X^2=Y^3\rangle$, with $X=aba$, $Y=ab$. Quotienting by $h$ gives the free product of the cyclic groups of orders 2 and 3. Cyclically reduce there. Each pair $Y^2X$ reads $a$ and each $YX$ reads $b^{-1}$. The exponent sum of the resulting alternating word is checked to be $-4$, so the lift of exponent 2 is precisely $hw$. Only identical cyclic words are deduplicated.
+
+**Testing the remaining words.** For a quasi-alternating intermediate the reduced Floer groups of the cover vanish. Thus §5 gives the differences of correction terms from the torsion of §3. Use the notation $Q_j=p(T_j-T_0)$ for the centered torsion, and $h_p=(p+1)/2$ for the spin index. The label $h_p$ is odd, $\ell_p(h_p)=0$ and $I_p(h_p)$ is maximal. Subtract the spin equation in §4 to see that for some unit $a_0\bmod p$ and some sign $\epsilon$ we need
+$$
+\frac{2(i-h_p)^2+2p((i\bmod 2)-1)-8\epsilon Q_{a_0(i-h_p)}}{8p}
+=V_{I_p(i)}-V_{I_p(h_p)}.
+$$
+This avoids any assumption about the absolute spin correction term. The right side must be a nonnegative integer, constant at equal indices and decreasing by zero or one as the index increases.
+
+The implementation does the same Fox determinant as §3 using sparse coefficient dictionaries. For the centered numerator $R$ let $c=\sum R_i$. Its difference equation gives $2Q_k\equiv ck^2\bmod p$. So the equation at $i=h_p+1$ requires $2\epsilon ca_0^2\equiv1\bmod p$. We can first test this with the determinant at 1, up to sign. The function computing roots uses every prime power and combines by the Chinese remainder theorem up to simultaneous negation. For the remaining tests $c$ is a unit. The symmetry center of the unshifted numerator is then $\sum kR_k/c\bmod p$ by pairing symmetric entries. The code checks this symmetry and uses the centered numerator for the full difference equation.
+
+Save Appendix A as `verify.py` and Appendix C beside it as `check3.py`. No census file is needed for this part. Run `python3 check3.py` with assertions enabled. To split work use `python3 check3.py 28 i n` for every integer $0\le i<n$. The enumeration has 14,205 primitive vectors, 14,201 distinct cyclic words and 1,399 words passing the length-or-determinant cutoff. Of those, 380 fail the congruence and 1,019 fail the remaining torsion test. None survives. For a smaller check, argument 26 in place of 28 gives 801 words, 201 excluded by the congruence and 600 by the remaining torsion test.
+
+**Positive controls.** As a check against false exclusions, start from the three-braid unknot $ab^{-1}$ and append the positive conjugate square for each primitive pair with $1\le x\le32$ and $-32\le y\le32$. Keep $p=-1-2(x^2-xy-y^2)>1$. These knots admit an unknotting crossing by construction, since the square can be canceled with one change. For replication call `normform([1,-2]+twist(x,y))` and deduplicate its output. For all 319 resulting words $v$, `determinant(as_pd(v))` gave $p$ and `fast(as_pd(v),p)` returned `SURVIVES`.
+
+The lower bounds for $10_{79}$ leave larger intermediates open. In deriving them the only diagram restriction was on the change out of $10_{79}$.
 
 ## Appendix A. Census verifier for §§1–8
 
@@ -1035,4 +1139,261 @@ def main():
 
 if __name__ == "__main__":
     main()
+```
+
+## Appendix C. Three-braid verifier for §§14–16
+
+```python
+"""Appendix C. Run with Python 3.12 and verify.py from Appendix A."""
+
+from collections import Counter, defaultdict
+from itertools import product
+from math import gcd, isqrt
+from verify import det, determinant, foxminor, graph, powers
+import sys
+
+mat = {47: (40, -17, -7, 3), 79: (58, 17, 17, 5), 100: (56, -41, -15, 11)}
+
+
+def traces(k, lim=1600):
+    A, B, C, D = mat[k]
+    T = A + D
+    F = 2 * T + 6
+    M = 3 * T + 4
+    H = T * T + 12 * T + 13
+    ef = 1 if k != 79 else -1
+    result = []
+    for n in range(0, isqrt(lim // 4 + 1) + 1):
+        z = 2 - 4 * ef * n * n
+        for x in range(-lim + (1 + lim) % 4, lim + 1, 4):
+            if x == 1:
+                continue
+            b = F - z * x
+            c = x * x + z * z - F * x - M * z + H
+            disc = b * b - 4 * c
+            if disc < 0 or isqrt(disc) ** 2 != disc:
+                continue
+            for y in set([(b + isqrt(disc)) // 2, (b - isqrt(disc)) // 2]):
+                if y % 4 != 1 or y == 1 or x > y:
+                    continue
+                u = F - x - y * z
+                v = F - y - x * z
+                w = M - z - x * y
+                if u % 4 != 1 or v % 4 != 1:
+                    continue
+                if abs(u) < abs(x) or abs(v) < abs(y) or abs(w) < abs(z):
+                    continue
+                if (2 - w) * ef < 0 or isqrt((2 - w) * ef) ** 2 != (2 - w) * ef:
+                    continue
+                result.append((x, y, z, u, v, w))
+    return sorted(result)
+
+
+def feasible(k, x, M):
+    A, B, C, D = mat[k]
+    T = A + D
+    Q = {(x - T) // 2}
+    Q |= {-q for q in Q} if k == 79 else set()
+    return any(
+        (C * u * u + (D - A) * u * v - B * v * v - q) % M == 0 and gcd(u, v, M) == 1
+        for q in Q
+        for u, v in product(range(M), repeat=2)
+    )
+
+
+def trace_test():
+    for k in mat:
+        bad = lambda x: any(not feasible(k, x, m) for m in (3, 5, 41))
+        assert bad(1)
+        L = traces(k)
+        assert all(bad(t[0]) for t in L)
+        print(k, [t[:3] for t in L], flush=True)
+
+
+def classes(bound):
+    L = isqrt((bound + 61) * 63 // 124)
+    for x in range(L + 1):
+        for y in range(-L, L + 1):
+            if gcd(x, y) != 1:
+                continue
+            p = -61 - 2 * (17 * x * x - 53 * x * y - 17 * y * y)
+            r = x * x + y * y
+            if 0 < p <= bound and 3965 * (2 * r) ** 2 <= 63**2 * (p + 61) ** 2:
+                yield p, x, y
+
+
+def twist(x, y):
+    w = []
+    while x * y != 0:
+        if abs(x) >= abs(y):
+            a = 1 if x * y > 0 else -1
+            w.append(a)
+            x -= a * y
+        else:
+            a = -1 if x * y > 0 else 1
+            w.append(2 * a)
+            y += a * x
+    h = 1 if x else 2
+    return w + [h, h] + [-i for i in w[::-1]]
+
+
+def normform(w):
+    # In the quotient by the center, A=aba has order 2, B=ab has order 3.
+    u = []
+
+    def add(x):
+        if not u or (u[-1] == 0) != (x == 0):
+            u.append(x)
+        else:
+            z = (u.pop() + x) % 3
+            if z:
+                u.append(z)
+
+    for i in w:
+        for x in {1: (2, 0), -1: (0, 1), 2: (0, 2), -2: (1, 0)}[i]:
+            add(x)
+    while len(u) > 1 and (u[0] == 0) == (u[-1] == 0):
+        a = u.pop(0)
+        add(a)
+    if u[0] == 0:
+        u = u[1:] + u[:1]
+    assert len(u) % 2 == 0 and set(u[1::2]) == {0}
+    v = [1 if x == 2 else -2 for x in u[::2]]
+    assert sum(1 if i > 0 else -1 for i in v) == -4, v
+    return min(tuple(v[i:] + v[:i]) for i in range(len(v)))
+
+
+def family(N):
+    seen = set()
+    for p, x, y in sorted(classes(N)):
+        w = [1] * 3 + [-2] * 2 + [1] * 2 + [-2] * 3 + twist(x, y)
+        v = normform(w)
+        if v in seen:
+            continue
+        seen.add(v)
+        yield p, x, y, v
+
+
+def as_pd(v):
+    w = [1, 2] * 3 + list(v)
+    # Label the two outgoing segments of crossing j by 2j and 2j+1.
+    strands = [None] * 3
+    for j, k in enumerate(w):
+        i = abs(k) - 1
+        strands[i : i + 2] = [2 * j, 2 * j + 1]
+    first = strands[:]
+    pd = []
+    for j, k in enumerate(w):
+        i = abs(k) - 1
+        l, r = strands[i : i + 2]
+        s, t = 2 * j, 2 * j + 1
+        pd.append([r, l, s, t] if k > 0 else [l, s, t, r])
+        strands[i : i + 2] = [s, t]
+    assert first == strands
+    return pd
+
+
+def sparse(A, D):
+    states = {0: {0: 1}}
+    for row in sorted(A, key=lambda r: sum(map(len, r))):
+        out = defaultdict(lambda: defaultdict(int))
+        for j, poly in enumerate(row):
+            if not poly:
+                continue
+            for mask, y in states.items():
+                if mask & (1 << j):
+                    continue
+                sign = (-1) ** ((mask >> (j + 1)).bit_count())
+                z = out[mask | (1 << j)]
+                for k, c in poly.items():
+                    if c:
+                        for b, v in y.items():
+                            if v:
+                                z[(b + k) % D] += sign * c * v
+        states = {
+            m: {k: c for k, c in z.items() if c}
+            for m, z in out.items()
+            if any(z.values())
+        }
+    return states.get((1 << len(A)) - 1, {})
+
+
+def roots(c, p):
+    # 2 e c a^2 = 1 (mod p).
+    out = []
+    for e in (-1, 1):
+        m = 1
+        L = [0]
+        for q in powers(p):
+            x = pow(2 * e * c, -1, q)
+            R = [i for i in range(1, (q + 1) // 2) if i * i % q == x]
+            L = [
+                a + m * ((s * r - a) * pow(m, -1, q) % q)
+                for a in L
+                for r in R
+                for s in (-1, 1)
+            ]
+            if not L:
+                break
+            m *= q
+        out.extend((e, a) for a in L if a * 2 < p)
+    return out
+
+
+def fast(pd, p):
+    A = foxminor(graph(pd), p, p)
+    if A is None:
+        return "noncyclic"
+    c = det([[sum(col.values()) for col in row] for row in A])
+    assert gcd(c, p) == 1
+    L = roots(c, p)
+    if not L:
+        return "linking"
+    R = sparse(A, p)
+    assert abs(sum(R.values())) == abs(c)
+    c = sum(R.values())
+    j = sum(k * v for k, v in R.items()) * pow(c, -1, p) % p
+    R = {(k - j) % p: v for k, v in R.items()}
+    assert all(R.get(-k % p) == v for k, v in R.items())
+    Q = [0, (c - p * R.get(0, 0)) // 2]
+    for i in range(1, p - 1):
+        Q.append(2 * Q[i] - Q[i - 1] + c - p * R.get(i, 0))
+    assert Q[1] == Q[-1] and 2 * Q[1] == c - p * R.get(0, 0)
+    h = (p + 1) // 2
+    for e, a in roots(c, p):
+        V = {}
+        for i in range(p):
+            j = min(i // 2, (p + 1 - i) // 2)
+            g = 2 * (i - h) ** 2 + 2 * p * (i % 2 - 1) - 8 * e * Q[(i - h) * a % p]
+            d, rem = divmod(g, 8 * p)
+            if rem or d < 0 or V.get(j, d) != d or (j and V[j - 1] - d not in [0, 1]):
+                break
+            V[j] = d
+        else:
+            return "SURVIVES"
+    return "torsion"
+
+
+def test79(limit=28, idx=0, ng=1):
+    assert limit in (26, 28) and 0 <= idx < ng
+    a, b = 2, 1
+    for _ in range(limit):
+        a, b = b, a + b
+    counts = Counter()
+    for i, (p, x, y, v) in enumerate(family(a + 2)):
+        if i % ng != idx or (len(v) > limit and p > 25000):
+            continue
+        pd = as_pd(v)
+        assert determinant(pd) == p and p % 4 == 1 and p > 1
+        result = fast(pd, p)
+        assert result != "SURVIVES", (p, x, y, v)
+        counts[result] += 1
+    print(counts, flush=True)
+    if ng == 1:
+        assert sum(counts.values()) == {26: 801, 28: 1399}[limit]
+
+
+if __name__ == "__main__":
+    trace_test()
+    test79(*map(int, sys.argv[1:]))
 ```
