@@ -1,12 +1,12 @@
 """A second checker for the last H sets, using direct site domains.
 
 It never guesses the Q subset or pairs of flanks in advance. The final
-contradictions use just four ordinary positions if the test succeeds.
+contradictions are singleton conflicts between two ordinary positions.
 """
 
 import sys
 from collections import Counter
-from itertools import pairwise
+from itertools import combinations, pairwise
 
 if not __debug__:
     raise RuntimeError("Run with assertions enabled")
@@ -147,18 +147,28 @@ def enumerate_marks(rows, minimum_edges=88):
     yield from visit(initial)
 
 
-def clash(p):
+def domains(p):
     blocked = sum(p.values())
-    assert blocked.bit_count() == 64
-    domain = {6: near(p[7]) & ~blocked, 96: near(p[97]) & ~blocked}
-    for i in (12, 14):
-        domain[i] = reach(p[10], i - 10, blocked) & reach(p[16], 16 - i, blocked)
-    assert all(domain.values())
-    for i, j in [(6, 12), (6, 14), (12, 96), (14, 96), (12, 14), (6, 96)]:
-        if domain[i] == domain[j] and domain[i].bit_count() == 1:
-            return i, j, xy(domain[i])
+    assert blocked.bit_count() == len(p) == 64
+    d = {i: reach(p[7], 7 - i, blocked) for i in range(1, 7)}
+    for a, b in pairwise(marks):
+        for i in range(a + 1, b):
+            d[i] = reach(p[a], i - a, blocked) & reach(p[b], b - i, blocked)
+    assert len(d) == 36
+    return d
+
+
+def clash(p):
+    d = domains(p)
+    # Prefer the common witnesses to keep the summary small.
+    for i, j in [(6, 14), (12, 96), (14, 96), (29, 35)]:
+        if d[i] == d[j] and d[i].bit_count() == 1:
+            return i, j, xy(d[i])
+    for i, j in combinations(sorted(d), 2):
+        if d[i] == d[j] and d[i].bit_count() == 1:
+            return i, j, xy(d[i])
     raise AssertionError(
-        ("No four-position obstruction", {i: xy(u) for i, u in p.items()})
+        ("No singleton conflict", {i: xy(u) for i, u in p.items()})
     )
 
 
@@ -170,7 +180,8 @@ def main(lines):
         n += 1
         for j, p in enumerate(enumerate_marks(tuple(map(int, l.split()[1:]))), 1):
             a, b, site = clash(p)
-            print(n, j, a, b, *site)
+            coords = [v for i in marks for v in xy(p[i])]
+            print(n, j, a, b, *site, *coords)
             counts[a, b] += 1
     assert n and counts
     print(

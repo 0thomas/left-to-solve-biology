@@ -2,7 +2,7 @@
 
 import sys
 
-import four
+import forced
 
 import endcheck
 
@@ -11,8 +11,8 @@ if not __debug__:
 
 
 def direct(rows, minimum_edges=88):
-    for p in four.enumerate_marks(rows, minimum_edges):
-        yield tuple(four.xy(p[i]) for i in four.marks)
+    for p in forced.enumerate_marks(rows, minimum_edges):
+        yield tuple(forced.xy(p[i]) for i in forced.marks)
 
 
 def by_flanks(rows):
@@ -36,15 +36,24 @@ def positive():
     rows = [0] * (1 + max(y for x, y in h) - y0)
     for x, y in h:
         rows[y - y0] |= 1 << (x - x0)
-    true = tuple((path[i - 1][0] - x0, path[i - 1][1] - y0) for i in four.marks)
-    assert true in direct(rows, 87)
+    true = tuple((path[i - 1][0] - x0, path[i - 1][1] - y0) for i in forced.marks)
+    witness = None
+    for p in forced.enumerate_marks(rows, 87):
+        if tuple(forced.xy(p[i]) for i in forced.marks) == true:
+            witness = p
+            break
+    assert witness is not None
+    for i, d in forced.domains(witness).items():
+        x, y = path[i - 1]
+        assert (x - x0, y - y0) in {forced.xy(z) for z in forced.bits(d)}
+    print("All 36 ordinary positions of the control lie in the computed domains.")
     print(
         "Direct placement retained all 64 marked coordinates of the 48-contact control."
     )
 
 
 def main(lines):
-    assert endcheck.word == four.word and endcheck.marks == four.marks
+    assert endcheck.word == forced.word and endcheck.marks == forced.marks
     positive()
     n = total = 0
     for line in lines:

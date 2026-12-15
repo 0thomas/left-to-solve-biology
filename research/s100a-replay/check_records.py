@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from check_pairs import check as check_pairs
 from driver import audit, check_logs, pairs
 from historical.recover36 import read
 
@@ -44,7 +45,8 @@ def main(allow_partial=False):
         f"Done {len(cores)} H layouts {n} marked threadings, no walks\n"
     )
     assert f"Count {n}\n" in (root / "collisions.txt").read_text()
-    short = (root / "four.txt").read_text().splitlines()
+    check_pairs(root)
+    short = (root / "forced.txt").read_text().splitlines()
     assert len(short) == n + 1
     assert short[-1].startswith(f"Layouts {len(cores)} assignments {n} forced pairs")
     assert (

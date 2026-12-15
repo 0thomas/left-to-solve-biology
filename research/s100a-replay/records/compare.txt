@@ -1,2 +1,3 @@
+All 36 ordinary positions of the control lie in the computed domains.
 Direct placement retained all 64 marked coordinates of the 48-contact control.
-Same assignments on 36 layouts with 49 distinct marked assignments.
+Same assignments on 46 layouts with 67 distinct marked assignments.

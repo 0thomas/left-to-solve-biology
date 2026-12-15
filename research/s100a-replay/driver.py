@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import redirect_stdout
 from pathlib import Path
 
+from check_pairs import check as check_pairs
 from endcheck import check
 from gather import collect
 
@@ -159,10 +160,11 @@ def main():
         "".join("CHECK " + " ".join(map(str, rows)) + "\n" for rows in collect(paths))
     )
     finish(cores, folder / "finish.txt")
-    for program in ["four", "compare"]:
+    for program in ["forced", "compare"]:
         with cores.open() as inputs:
             run(py + [program + ".py"], folder / (program + ".txt"), stdin=inputs)
 
+    check_pairs(folder)
     print(
         "All native research checks finished. This exceeds the project runner's time and language limits."
     )

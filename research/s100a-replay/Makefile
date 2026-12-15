@@ -31,5 +31,8 @@ verify:
 	sha256sum -c SHA256SUMS
 
 local-proof:
-	python3 -I four.py < records/cores.txt
+	mkdir -p output
+	python3 -I forced.py < records/cores.txt > output/forced.txt
+	cmp records/forced.txt output/forced.txt
+	python3 -I check_pairs.py
 	python3 compare.py < records/cores.txt
