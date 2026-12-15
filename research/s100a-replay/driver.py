@@ -54,6 +54,65 @@ def audit(log):
     return official
 
 
+def check_mask(key, rows):
+    """Check one raw 20-row CHECK line against its cut, key and quotas."""
+    a, e, k = key
+    assert k in (0, 1) and len(rows) == 20 and a >= 28
+    assert all(0 <= x < 1 << (11 - k) for x in rows)
+    h = {(x, y) for y, row in enumerate(rows) for x in range(11) if row >> x & 1}
+    assert len(h) == 55 and sum((x + y) % 2 == 0 for x, y in h) == 28
+    left, right = min(x for x, y in h), max(x for x, y in h)
+    top, bottom = min(y for x, y in h), max(y for x, y in h)
+    w, t = right - left + 1, bottom - top + 1
+    assert left == 1 - k and w <= 10 and w <= t and w + t <= 22
+    assert top <= 9 < bottom
+    assert all(rows[i] or rows[i + 1] for i in range(top, bottom))
+    assert sum(y <= 9 for x, y in h) == a
+    assert sum(y <= 9 and (x + y) % 2 == k for x, y in h) == e
+    assert sum(y > 9 and (x + y) % 2 != k for x, y in h) == 27 - a + e + k
+
+    last = cost = 0
+    d = []
+    for row in rows:
+        runs = (row & ~(row << 1)).bit_count()
+        cost += runs + (row & ~last).bit_count()
+        d.append(2 * cost - row.bit_count() - runs)
+        last = row
+    assert d[9] <= cost < d[10] and cost <= 22
+    if d[9] == cost:
+        assert 2 * a >= 55 + rows[9].bit_count()
+
+    def nb(z):
+        x, y = z
+        return {(x, y - 1), (x, y + 1), (x - 1, y), (x + 1, y)}
+
+    assert 110 - sum(len(nb(z) & h) for z in h) // 2 == cost
+    xs = {q for z in h for q in nb(z) if q not in h and len(nb(q) & h) >= 2}
+    inside = {z for z in h if nb(z) <= h}
+    for color in (0, 1):
+        assert sum(sum(z) % 2 == color for z in xs) >= 4 + color
+        assert sum(sum(z) % 2 == color for z in inside) <= 13 + color
+
+
+def raw_masks(paths):
+    result = {}
+    for file in paths:
+        pending = []
+        for line in file.read_text().splitlines():
+            if line.startswith("CHECK "):
+                pending.append(tuple(map(int, line.split()[1:])))
+            if line.startswith("task "):
+                key = tuple(map(int, line.split()[1:4]))
+                assert key not in result
+                for rows in pending:
+                    check_mask(key, rows)
+                result[key] = sorted(pending)
+                pending.clear()
+        assert not pending
+    print("Checked cut, phase and quotas on", sum(map(len, result.values())), "raw masks.")
+    return result
+
+
 def check_logs(paths, targets, table):
     report = {}
     for p in paths:
@@ -165,6 +224,18 @@ def main():
             run(py + [program + ".py"], folder / (program + ".txt"), stdin=inputs)
 
     check_pairs(folder)
+    original = raw_masks([Path("records/scan.txt")])
+    replay = raw_masks(paths)
+    assert set(replay) == set(targets)
+    for key in original:
+        assert replay[key] == original[key], ("raw mask discrepancy", key)
+    print("The replay reproduces the recorded masks for", len(original), "keys.")
+    if set(original) == set(targets):
+        for filename in ["coverage.txt", "cores.txt", "forced.txt"]:
+            assert (folder / filename).read_bytes() == (
+                Path("records") / filename
+            ).read_bytes(), ("record discrepancy", filename)
+        print("Coverage, canonical H sets and coordinates match the recorded run.")
     print(
         "All native research checks finished. This exceeds the project runner's time and language limits."
     )

@@ -28,7 +28,16 @@ def positive():
     for c in walk:
         x, y = path[-1]
         path.append((x + (c == "R") - (c == "L"), y + (c == "U") - (c == "D")))
-    assert len(set(path)) == len(path) == 100
+    assert set(walk) <= set("LRUD") and len(set(path)) == len(path) == 100
+    sites = [path[i - 1] for i in endcheck.H]
+    edges = sum(
+        abs(x - u) + abs(y - v) == 1
+        for j, (x, y) in enumerate(sites)
+        for u, v in sites[:j]
+    )
+    bonds = sum(i + 1 in endcheck.H for i in endcheck.H)
+    assert edges == 87 and bonds == 39 and edges - bonds == 48
+    print("Published S100a fold has 100 distinct sites and 48 nonbonded HH contacts.")
     h = {path[i - 1] for i in endcheck.H}
     x0 = min(x for x, y in h)
     y0 = min(y for x, y in h)

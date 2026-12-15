@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from check_pairs import check as check_pairs
-from driver import audit, check_logs, pairs
+from driver import audit, check_logs, pairs, raw_masks
 from historical.recover36 import read
 
 from gather import collect
@@ -28,16 +28,9 @@ def main(allow_partial=False):
         "CHECK " + " ".join(map(str, r)) + "\n" for r in cores
     )
     saved = read("historical/a36.txt")
-    pending = []
-    for line in scan.read_text().splitlines():
-        if line.startswith("CHECK "):
-            pending.append(tuple(map(int, line.split()[1:])))
-        if line.startswith("task "):
-            key = tuple(map(int, line.split()[1:4]))
-            if key[0] == 36:
-                assert sorted(pending) == saved.pop(key)
-            pending.clear()
-    assert not pending and not saved
+    raw = raw_masks([scan])
+    assert set(raw) == set(done)
+    assert saved == {key: v for key, v in raw.items() if key[0] == 36}
     log = (root / "finish.txt").read_text()
     n = sum(map(int, re.findall(r"threadings (\d+)$", log, re.MULTILINE)))
     assert "WALK " not in log
