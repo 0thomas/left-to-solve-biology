@@ -73,9 +73,13 @@ Checked 6 15 63 127 127 254 206 254 252 28 16 flank cases 87 threadings 2
 Options [(7, 143), (10, 1), (27, 1), (33, 1), (65, 1), (83, 1), (90, 3)] conflicts [(10, 90), (65, 83), (65, 90)]
 Options [(7, 143), (10, 1), (27, 1), (33, 1), (65, 1), (83, 1), (90, 3)] conflicts [(10, 90), (65, 83), (65, 90)]
 Checked 6 30 126 254 502 1015 1023 510 6 flank cases 57 threadings 2
+Options [(7, 143), (10, 1), (27, 1), (33, 1), (65, 3), (83, 1), (90, 3)] conflicts [(10, 90), (27, 33), (65, 83), (65, 90)]
+Checked 6 126 127 119 243 254 254 254 124 48 flank cases 55 threadings 1
 Options [(7, 132), (10, 1), (27, 1), (33, 1), (65, 111), (83, 1), (90, 2)] conflicts [(7, 10)]
 Options [(7, 132), (10, 1), (27, 1), (33, 1), (65, 111), (83, 1), (90, 3)] conflicts [(7, 10)]
 Checked 6 127 255 255 255 254 6 254 252 flank cases 16 threadings 2
+Options [(7, 143), (10, 1), (27, 1), (33, 1), (65, 2), (83, 1), (90, 3)] conflicts [(10, 90), (27, 33), (65, 83), (65, 90)]
+Checked 6 254 255 503 499 510 510 248 96 flank cases 55 threadings 1
 Options [(7, 298), (10, 1), (27, 2), (33, 1), (65, 1), (83, 1), (90, 6)] conflicts [(10, 90), (65, 83), (65, 90)]
 Checked 8 56 2044 2046 894 894 2046 252 flank cases 18 threadings 1
 Options [(7, 307), (10, 1), (27, 3), (33, 1), (65, 46), (83, 1), (90, 3)] conflicts [(10, 90), (65, 90), (83, 90)]
@@ -132,4 +136,4 @@ Options [(7, 142), (10, 1), (27, 1), (33, 1), (65, 382), (83, 1), (90, 2)] confl
 Checked 30 63 127 251 251 251 123 127 30 flank cases 57 threadings 2
 Options [(7, 141), (10, 1), (27, 1), (33, 1), (65, 382), (83, 1), (90, 2)] conflicts [(7, 10), (27, 33), (65, 90)]
 Checked 30 63 127 251 251 251 123 127 60 flank cases 57 threadings 1
-Done 53 H layouts 81 marked threadings, no walks
+Done 55 H layouts 83 marked threadings, no walks
