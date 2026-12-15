@@ -2,7 +2,7 @@ CXX ?= g++
 CXXFLAGS ?= -O3 -march=native -std=c++20
 JOBS ?= 1
 
-.PHONY: all test audit full finish verify
+.PHONY: all test audit full finish verify local-proof
 all: scan recount sqcert
 
 scan: scan.cpp
@@ -29,3 +29,7 @@ finish:
 
 verify:
 	sha256sum -c SHA256SUMS
+
+local-proof:
+	python3 -I four.py < records/cores.txt
+	python3 compare.py < records/cores.txt

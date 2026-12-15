@@ -44,6 +44,16 @@ def main(allow_partial=False):
         f"Done {len(cores)} H layouts {n} marked threadings, no walks\n"
     )
     assert f"Count {n}\n" in (root / "collisions.txt").read_text()
+    short = (root / "four.txt").read_text().splitlines()
+    assert len(short) == n + 1
+    assert short[-1].startswith(f"Layouts {len(cores)} assignments {n} forced pairs")
+    assert (
+        (root / "compare.txt")
+        .read_text()
+        .endswith(
+            f"Same assignments on {len(cores)} layouts with {n} distinct marked assignments.\n"
+        )
+    )
     sq = (root / "square.txt").read_text()
     assert "No marked placement for all modes" in sq
     assert (

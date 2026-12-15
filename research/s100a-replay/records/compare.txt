@@ -1,0 +1,2 @@
+Direct placement retained all 64 marked coordinates of the 48-contact control.
+Same assignments on 36 layouts with 49 distinct marked assignments.

@@ -159,6 +159,10 @@ def main():
         "".join("CHECK " + " ".join(map(str, rows)) + "\n" for rows in collect(paths))
     )
     finish(cores, folder / "finish.txt")
+    for program in ["four", "compare"]:
+        with cores.open() as inputs:
+            run(py + [program + ".py"], folder / (program + ".txt"), stdin=inputs)
+
     print(
         "All native research checks finished. This exceeds the project runner's time and language limits."
     )
