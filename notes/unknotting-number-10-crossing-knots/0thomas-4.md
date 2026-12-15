@@ -1,4 +1,4 @@
-# A restriction on two-change paths through the 16-crossing census
+# Two restrictions on two-change paths for ten unresolved knots
 
 **Partial result for review, 15 December 2026.** Let $K$ be any of the ten targets and let $U$ be the unknot. Suppose
 $$U\longrightarrow J\longrightarrow K$$
@@ -6,7 +6,9 @@ is a sequence of two crossing changes, allowing arbitrary isotopies. If $\det K$
 
 In particular, this rules out every intermediate with the same determinant as its target through 16 crossings. There is no bound here on the size of the diagrams used to perform the changes. The test concerns the knot type of the intermediate. Either order of a simultaneous pair is allowed.
 
-The divisibility condition matters. For example, an intermediate of determinant one for $10_{77}$ is outside this calculation. This result leaves all ten ordinary unknotting numbers open.
+There is a second restriction **without the divisibility hypothesis**. The hat Heegaard Floer rank of the intermediate double cover, and hence the reduced Khovanov rank, must reach the bound in §9 for the specified target. For example the bound for $10_{77}$ is 13 even at determinant one.
+
+The census result is in §§1–8 and the independent rank result in §§9–13. Each has a separate exact Python verifier at the end. Both results leave all ten ordinary unknotting numbers open.
 
 ## 1. Scope and conventions
 
@@ -151,6 +153,116 @@ There are 1,701,935 records, of which 353,158 have a determinant divisible by at
 The late exclusions are printed individually. For `peak` the two $10_{61}$ cases are K15n110513 and K16n881343, and the three $10_{11}$ cases are K15n133199, K16a250861 and K16n713678.
 
 This builds on Left to Solve desk #9892 (surgery presentation), [#10268](https://github.com/0thomas/left-to-solve-biology/blob/1db468c1930d743925b03df83632b9d26c6fda48/notes/unknotting-number-10-crossing-knots/0thomas-1.md) (torsion), [#10459](https://github.com/0thomas/left-to-solve-biology/blob/98b3405bd6329607ce2515c152396bf968c85972/notes/unknotting-number-10-crossing-knots/0thomas-2.md) (two fillings) and [#10463](https://github.com/0thomas/left-to-solve-biology/blob/49425bdb301ebc4c50a46ee71b28e41db17f8a64/notes/unknotting-number-10-crossing-knots/0thomas-3.md) (Alexander parity). Related restricted results include [PR 314](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/314) and [PR 467](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/467). The present proof does not use an equivariant slide or any claimed bound on simultaneous diagrams. Codex with GPT-6 prepared the argument and verification code. It has not had independent sign-off.
+
+## 9. A rank obstruction without the divisibility hypothesis
+
+Here is a second partial result. It applies even to determinant-one intermediate knots and is independent of the census. Write
+$$
+r(J)=\dim_{\mathbb F_2}\widehat{HF}(\Sigma_2(J)).
+$$
+For **every** two-change path $U\to J\to K$, the third column below is a lower bound for $r(J)$. The last column lists all $p=\det J$ below that bound which survive the trace test in §10. Each arrow gives the stronger or equal lower bound at that p. Survival is only a necessary condition.
+
+| K | D | Lower bound on r(J) | Small p and conditional lower bounds |
+| --- | ---: | ---: | --- |
+| $10_6$ | 37 | **23** | 19 → 27 |
+| $10_{11}$ | 43 | **5** | 1 → 5, 3 → 7 |
+| $10_{47}$ | 41 | **15** | 3 → 15, 7 → 19, 11 → 19 |
+| $10_{51}$ | 67 | **13** | 1 → 13, 3 → 15, 7 → 15, 9 → 21, 11 → 19 |
+| $10_{54}$ | 47 | **11** | 1 → 13, 3 → 15, 7 → 19, 9 → 17 |
+| $10_{61}$ | 33 | **15** | 7 → 15 |
+| $10_{76}$ | 57 | **19** | 11 → 19 |
+| $10_{77}$ | 63 | **13** | 1 → 13 |
+| $10_{79}$ | 61 | **5** | 1 → 5, 3 → 15 |
+| $10_{100}$ | 65 | **15** | 3 → 15 |
+
+The same bounds hold for total reduced Khovanov rank over $\mathbb F_2$ by the [Ozsváth–Szabó spectral sequence](https://arxiv.org/abs/math/0309170) and mirror invariance of total rank. The intermediate cover need not be an L-space. Since $r(J)\ge p$, only finitely many odd p require any calculation.
+
+A further conclusion does not require the first crossing change at all. For $K=10_{51},10_{54},10_{77}$, **any integral homology sphere at filling distance two from $\Sigma_2(K)$ has hat rank at least 13**. In particular every determinant-one crossing neighbor of each of these knots obeys this bound. Here filling distance two means fillings of the same torus-boundary exterior with slopes intersecting twice.
+
+## 10. The two-handle calculation
+
+Use the simultaneous description from §2. Orient the cover so that the first filling has coefficient $p/2>0$. With $e=\operatorname{sign}(pq-L^2)$ put $M=(p+1)/2$, $N=(q+1)/2$. The integral trace using the continued fractions $[M,2]$ and $[N,2]$ has matrix
+$$
+Q=\begin{pmatrix}(S+I)/2 & I\\ I & 2I\end{pmatrix},
+\qquad \operatorname{sign}(Q)=3+e.
+$$
+All $H_1(Y)$ in the table are cyclic. For a characteristic covector $(a,c,2b,2h)$ put $x=a-b$, $y=c-h$. Its square is
+$$
+2e(qx^2-2Lxy+py^2)/D+2b^2+2h^2.
+$$
+The extra meridians equal minus one half the original ones in odd-order boundary homology. The restricted Chern class is therefore represented by $(x,y)$ modulo S. Dividing by two to use spin as origin can be absorbed in a cyclic isomorphism. The checker tries every map $(x,y)\mapsto ux+vy$ killing both columns of S and surjecting modulo D.
+
+Let t be the vector of correction terms multiplied by $4D$ for one checkerboard orientation. Let $s=\pm1$ specify the orientation of Y, so $4D\,d_Y(i)=s\,t(i)$. Take the least squares of b and h allowed by their parities. The grading congruence and the definite inequality of [Ozsváth and Szabó](https://arxiv.org/abs/math/0110170) require
+$$
+2e(qx^2-2Lxy+py^2)+2D\big((x+M\bmod 2)+(y+N\bmod 2)-(3+e)/2\big)-s\,t(ux+vy)
+\in 8D\mathbb Z,
+$$
+with nonnegative left side if $e=1$. The two residues here are in $\{0,1\}$. To reduce L while keeping p, add an even multiple $2j$ of the first basis vector of S to its second and allow a sign reversal. This sends $L$ to $L+2jp$ and $q$ to $q+4jL+4j^2p$. Under $(x,y)\mapsto(x,y+2jx)$ both the quadratic expression and the two parities are preserved. Thus for this numerical test it suffices to try $0\le L<p$ even. We require no equivariant handle slide. Any failure in the finite box tested excludes the proposed labeling.
+
+## 11. Counting maxima of tower gradings
+
+For every surviving small p the code checks $\gcd(p,D)=1$. This section also applies directly when $p=1$ without any trace test.
+
+The second crossing change is a distance-two filling from Z to Y of rational framing $eD/(2p)$ by the Schur complement. Reverse the surgery and choose orientations to obtain a **positive** distance-two surgery
+$$
+-eY\ \longrightarrow\ -eZ
+$$
+of rational framing $p/(2D)$. Indeed the first homology of the common exterior is infinite cyclic, since its torsion order divides both filling orders. With positive images of both slopes in free homology, swapping the slopes interchanges these orders and reverses the sign of their oriented intersection. Reversing the manifold orientation reverses that sign again. If only $p=1$ and the distance-two fillings are given, simply take whichever orientation makes the surgery from the order-D side positive.
+
+As in [the earlier component calculation](https://github.com/0thomas/left-to-solve-biology/blob/98b3405bd6329607ce2515c152396bf968c85972/notes/unknotting-number-10-crossing-knots/0thomas-2.md), convert the surgery to integral surgery by a meridian of framing 2, increasing the original coefficient by one half. Doing the meridian first gives the L-space $W=(-eY)\mathbin{\#}(-L(2,1))$. Its order is $2D$. The new exterior has infinite cyclic first homology since the filling orders $2D,p$ are coprime. Its meridian and integral filling slope are a basis on the boundary and map, up to sign, to $2D,p$. The knot has order $2D$ in W.
+
+Use [Hedden–Levine, Theorem 1.1 and (1.1)–(1.11)](https://arxiv.org/abs/1901.02488) with their $d=2D$, $k=p$. For Alexander grading $s_\xi$ put $m=(2ds_\xi-p)/2$. Relative structures form an affine copy of $\mathbb Z$ with m increasing by one, by evaluation on the primitive relative surface. At a fixed output structure the step is p. In the finite positive plus cone each B vertex is one tower. By (1.10) its bottom has degree $b(m)-1$, with
+$$
+b(m)=-e\,d_Y(r+cm)+\frac{m^2}{2pD}+\frac{((u+m)\bmod 2)-1}{2}.
+$$
+The lens summand has correction terms $\pm1/4$. The labels on the two summands and the output are affine, since restriction from relative structures is affine and onto in each case.
+
+For clarity, the following argument uses only the tower parts of the A vertices. Each A vertex maps to its two neighboring B vertices by maps of degree $-1$ where those vertices are included. Both maps induce isomorphisms at infinity. On the images of infinity in plus homology they are surjective to their respective towers, by naturality of the quotient maps. The A tower therefore starts no higher than either neighboring b, with the same parity of grading. The entire map on plus homology is onto. One can solve for the B vertices successively along the finite path, using the next A tower at every step. Thus the plus homology of the output is isomorphic as a graded $\mathbb F_2[U]$-module to the kernel. In high degrees the A towers outnumber B towers by one. In particular
+$$b(m)\equiv d(-eZ,x+am)\pmod{2\mathbb Z}.$$
+
+Here m must be integral. In fact (1.1) gives $2m$ integral. Multiplying the congruence by $8pD$ would make every term even apart from the odd square $(2m)^2$ for a strictly half-integral m. The denominators of the two correction functions divide $4D,4p$ respectively. The variable c is a unit modulo D, a is a unit modulo p (zero for $p=1$), and u is a bit. The checker allows every offset r, x and u. For the two-change problem use
+$$
+d(-eZ,x+am)\equiv -e\left(\frac{(i-(p+1)/2)^2}{2p}+\frac{(i\bmod 2)-1}{2}\right)\pmod{2\mathbb Z},
+\quad i=(x+am+(p+1)/2)\bmod p .
+$$
+This is the lens-space recursion and [Ni–Wu, Proposition 1.6](https://arxiv.org/abs/1009.4720) for the first $p/2$ surgery. When $p=1$ the right side is zero even without a first surgery, by the grading congruence for integral homology spheres.
+
+**Rank lemma.** Along the sequence in one output structure, count the local maxima of b after compressing each run of equal values to one entry. Use only maxima strictly bracketed on both sides within the observed finite sequence. If there are h such maxima, the hat rank in this structure is at least $1+2h$.
+
+To prove this, restrict the tower map to elements killed by U in each tower. This gives one column per A tower and one row per B tower. For a local maximum consisting of j consecutive B vertices, each of the two exterior A towers has bottom strictly below the common b, because it also touches a strictly lower neighbor. Both corresponding columns vanish on the j rows. Only the $j-1$ internal A towers can hit these rows. There is therefore at least one relation among the j rows. Relations from distinct maxima are independent because they have disjoint row supports. The truncated path may be taken sufficiently long to contain all witnesses. As there is one more column than row, the tower kernel contains at least $1+h$ independent elements killed by U. They remain independent in the full kernel regardless of reduced A terms. In plus homology one tower and f finite cyclic U-blocks have $\dim\ker U=1+f$ and $\dim\operatorname{coker} U=f$. The exact sequence for U gives hat rank $1+2f$. This proves the lemma.
+
+## 12. Two refinements
+
+First suppose $e=1$. The extra kernel elements just found in $HF^+(-Z)$ lie in the tower parity. On projection to reduced homology at most one element killed by U is lost per structure. Graded duality for reduced groups therefore gives at least h finite blocks in $HF^+(Z)$ of parity **opposite** the tower. The parity flips since dual reduced plus degrees sum to $-1$, by plus/minus duality and the connecting map (as in [Ozsváth–Szabó, Proposition 4.2](https://arxiv.org/abs/math/0110170)). Conjugating all labels if necessary preserves cyclic adjacency.
+
+In the first positive $p/2$ surgery on a knot C in $S^3$, the opposite-parity part of the output is exactly the sum of the odd parts of the corresponding $A^+_s(C)$ homologies. Indeed the B vertices have only towers, the maps on towers are onto as above, and all odd classes map to zero. The A grading shifts relative to the lens correction term are even. See the [rational surgery formula](https://arxiv.org/abs/math/0504404) and [McCoy, (3.3)–(3.7)](https://arxiv.org/abs/2309.01789). This argument needs no lower bound on the slope. Each odd block occurs twice, at $i=2s,2s+1\bmod p$. If two nonadjacent labels both require such blocks, one pair cannot suffice. There must be at least four blocks in total, so the hat rank is at least $p+8$. This sharpens the count for $10_6$ at $p=19$ and $10_{47}$ at $p=11$.
+
+Second consider the unit-order case for $10_{51},10_{54},10_{77}$. The check in §13 uses both orientations of Y and just the congruence $b(m)\equiv0\bmod 2$. All surviving sequences have $b(0)=0$ and at least six maxima. For example, for $10_{77}$ the two sequences up to reflection have strict positive-index peaks at $11,13,37$ and $13,19,25$ respectively, with corresponding negative-index peaks. Hence the rank bound 13 for any integral homology sphere at distance two.
+
+There is also a grading consequence if $p=1$ and $e=1$. In the three cases respectively the checker finds a singleton local maximum with $g=b(m)-2$ at least **8, 6, 4**. At degree $g-1$ the B towers present form at least two runs, separated by the missing vertex at m. Each run of j present B towers touches $j+1$ A towers contributing at degree g. Their images at degree $g-1$ are supported in that run, and the A sets touching distinct runs are disjoint. Thus there are at least two kernel elements at degree g, leaving at least one reduced class. By duality $HF^+_{\rm red}(Z)$ has an odd class in degree $-g-1$.
+
+It follows that the surgery knot C in the cover of the unknot has $\delta_{\min}(\widehat{HFK}(C))\le-g$, where $\delta=M-A$ is Maslov minus Alexander degree. Indeed at slope $1/2$ the odd class has to come from some $A^+_s$ with $s=\lfloor l/2\rfloor$ and shift $D_l$, where $D_0=0$ and $D_{l+1}-D_l=2\lfloor l/2\rfloor$. Direct summation gives $D_l+s\ge0$. Use the exact sequence of regions in the reduced knot Floer complex
+$$
+0\to C\{i\ge0\ {\rm or}\ j\ge s\}
+\to C\{i\ge0\}\oplus C\{j\ge s\}
+\to C\{i\ge0\ {\rm and}\ j\ge s\}\to0 .
+$$
+The middle homology is even. The odd class at degree $-g-1-D_l$ forces a generator of the last region at degree $-g-D_l$. Such a generator has degree $i+j+\delta$, giving the assertion. This condition is on the lifted surgery knot and uses the positive sign. It imposes no upper bound on the diagram downstairs.
+
+
+## 13. Independent verification of the rank table
+
+The second Python block below is self-contained. Save it as `rank.py` and run `python3 -I rank.py` with assertions enabled. It requires no census download. The PD codes are from KnotInfo. The checker uses the trace calculation and Tait graph routine of [the earlier L-space note](https://github.com/0thomas/left-to-solve-biology/blob/1db468c1930d743925b03df83632b9d26c6fda48/notes/unknotting-number-10-crossing-knots/0thomas-1.md), with the rank lemma in place of its torsion restriction. All computations use integers.
+
+For a reduced incidence matrix E of a Tait graph, put $G=EE^t$ and $n=\operatorname{rank}G$. In one orientation the alternating-cover correction terms are the minima of $(z^tG^{-1}z-n)/4$ over characteristic covectors z modulo $2G$, by [Ozsváth–Szabó, Proposition 3.2](https://arxiv.org/abs/math/0401426). Both checkerboards are checked against each other up to orientation and cyclic unit. A row of the adjugate primitive modulo D identifies the cokernel with the cyclic group. Division by two centers the labels at spin.
+
+To see why $z=E\epsilon$ for edge signs suffices, compare a minimizer z with $z\pm2Gw$. This gives $|w^tz|\le w^tGw$. Restore the deleted vertex with value minus the sum of all the others. Applying the inequality to indicators of vertex subsets bounds the absolute total demand by the cut size, including subsets containing the restored vertex by complementation. The characteristic parity means that half the sum of degree and demand at each vertex is an integer. Assign this many slots to the vertex. Every vertex subset has at least as many slots as internal edges, and the total equals the number of edges. Hall's theorem thus assigns each edge to one endpoint, realizing the prescribed demands by an orientation.
+
+For the cone test all b values have been scaled by $4pD$. A finite window suffices because a congruence failure at one sampled index excludes the proposed labeling, and counting only the maxima bracketed within the window gives a lower bound regardless of the tails. In the unit-order test the scale is $4D$. The checker compares its results to every entry of the table.
+
+This second calculation develops desk notes #9892, #10268, #10459 and #10519. No sign-off on the mathematical argument is implied by the integer checks. Neither restriction determines any of the ten unrestricted unknotting numbers.
+
+## Appendix A. Census verifier for §§1–8
 
 ```python
 """Python 3.12. Run without -O. The sole argument is PD_3-16.txt."""
@@ -709,4 +821,218 @@ def run(path):
 
 if __name__ == '__main__':
     run(sys.argv[1])
+```
+
+## Appendix B. Rank verifier for §§9–13
+
+```python
+"""Rank bounds. Standalone Python 3.12. Leave assertions enabled."""
+from itertools import product, groupby
+from math import gcd
+
+# KnotInfo pd_notation indexed by the subscript of the Rolfsen name 10_n.
+PD = {
+    6: [[2,11,3,12],[4,16,5,15],[6,18,7,17],[8,20,9,19],[10,14,11,13],[12,1,13,2],[14,10,15,9],[16,6,17,5],[18,8,19,7],[20,4,1,3]],
+    11: [[2,15,3,16],[4,13,5,14],[6,2,7,1],[8,18,9,17],[10,20,11,19],[12,5,13,6],[14,3,15,4],[16,12,17,11],[18,10,19,9],[20,8,1,7]],
+    47: [[2,9,3,10],[4,11,5,12],[6,17,7,18],[8,1,9,2],[10,3,11,4],[12,5,13,6],[14,20,15,19],[16,14,17,13],[18,7,19,8],[20,16,1,15]],
+    51: [[2,18,3,17],[4,11,5,12],[6,13,7,14],[8,15,9,16],[10,19,11,20],[12,7,13,8],[14,5,15,6],[16,2,17,1],[18,9,19,10],[20,4,1,3]],
+    54: [[2,16,3,15],[4,9,5,10],[6,11,7,12],[8,19,9,20],[10,5,11,6],[12,18,13,17],[14,2,15,1],[16,14,17,13],[18,7,19,8],[20,4,1,3]],
+    61: [[1,9,2,8],[3,16,4,17],[5,14,6,15],[7,1,8,20],[9,3,10,2],[11,19,12,18],[13,6,14,7],[15,4,16,5],[17,11,18,10],[19,13,20,12]],
+    76: [[2,11,3,12],[4,18,5,17],[6,20,7,19],[8,14,9,13],[10,16,11,15],[12,1,13,2],[14,10,15,9],[16,8,17,7],[18,6,19,5],[20,4,1,3]],
+    77: [[1,7,2,6],[3,14,4,15],[5,9,6,8],[7,3,8,2],[9,18,10,19],[11,20,12,1],[13,16,14,17],[15,4,16,5],[17,12,18,13],[19,10,20,11]],
+    79: [[6,2,7,1],[8,4,9,3],[12,6,13,5],[18,13,19,14],[16,9,17,10],[10,17,11,18],[20,15,1,16],[14,19,15,20],[2,8,3,7],[4,12,5,11]],
+    100: [[2,9,3,10],[4,17,5,18],[6,12,7,11],[8,1,9,2],[10,16,11,15],[12,19,13,20],[14,8,15,7],[16,3,17,4],[18,5,19,6],[20,13,1,14]],
+}
+def incidence(pd, colour):
+    """Facial permutation, then reduced incidence matrix of the Tait graph."""
+    ends = {}
+    for c, cross in enumerate(pd):
+        for j, arc in enumerate(cross):
+            ends.setdefault(arc, []).append((c, j))
+    mate = {a: b for a, b in ends.values()}
+    mate.update({b: a for a, b in ends.values()})
+    assert len(mate) == 4 * len(pd)
+    faces = {}
+    count = 0
+    for start in mate:
+        if start[1] % 2 != colour or start in faces:
+            continue
+        u = start
+        while u not in faces:
+            assert u[1] % 2 == colour
+            faces[u] = count
+            c, j = mate[u]
+            u = (c, (j+1) % 4)
+        assert u == start
+        count += 1
+    edges = [(faces[i, colour], faces[i, colour+2]) for i in range(len(pd))]
+    assert all(a != b for a, b in edges)
+    return [[(a == vertex) - (b == vertex) for a, b in edges]
+            for vertex in range(1, count)]
+
+
+def minor(G, i, j):
+    return [r[:j] + r[j+1:] for r in G[:i] + G[i+1:]]
+
+
+def det(G):
+    if not G:
+        return 1
+    return sum((-1)**j * v * det(minor(G, 0, j))
+               for j, v in enumerate(G[0]) if v)
+
+
+def dot(a, b):
+    return sum(x*y for x, y in zip(a, b))
+
+
+def correction(pd, colour):
+    E = incidence(pd, colour)
+    n = len(E)
+    G = [[dot(a, b) for b in E] for a in E]
+    D = det(G)
+    A = [[(-1)**(i+j)*det(minor(G, j, i)) for j in range(n)] for i in range(n)]
+    assert all(dot(G[i], A[j]) == D*(i == j) for i, j in product(range(n), repeat=2))
+    w = next(row for row in A if gcd(*row, D) == 1)
+    t = [None] * D
+    for eps in product((-1, 1), repeat=len(pd)):
+        k = [dot(row, eps) for row in E]
+        i = dot(k, w)*pow(2, -1, D) % D
+        norm = dot(k, [dot(k, row) for row in A]) - D*n
+        if t[i] is None or t[i] > norm:
+            t[i] = norm
+    assert None not in t and all(t[i] == t[-i] for i in range(D))
+    return t
+
+
+# Suffix -> (D, universal bound, conditional lower bounds at all
+# determinants below it that survive the finite trace test).
+table = {
+    6: (37, 23, {19: 27}),
+    11: (43, 5, {1: 5, 3: 7}),
+    47: (41, 15, {3: 15, 7: 19, 11: 19}),
+    51: (67, 13, {1: 13, 3: 15, 7: 15, 9: 21, 11: 19}),
+    54: (47, 11, {1: 13, 3: 15, 7: 19, 9: 17}),
+    61: (33, 15, {7: 15}),
+    76: (57, 19, {11: 19}),
+    77: (63, 13, {1: 13}),
+    79: (61, 5, {1: 5, 3: 15}),
+    100: (65, 15, {3: 15})
+}
+
+
+def signs(t, p):
+    """Output e and s, with d(Y) = s*t/(4D) after labeling."""
+    D = len(t)
+    for L, e in product(range(0, p, 2), (-1, 1)):
+        q, rem = divmod(e*D + L*L, p)
+        if rem:
+            continue
+        M, N = (p+1)//2, (q+1)//2
+        for u, v in product(range(D), repeat=2):
+            if (p*u + L*v) % D or (L*u + q*v) % D or gcd(u, v, D) != 1:
+                continue
+            for s in (-1, 1):
+                def passes(x, y):
+                    z = 2*e*(q*x*x - 2*L*x*y + p*y*y)
+                    z += 2*D*((x+M) % 2 + (y+N) % 2 - (3+e)//2)
+                    z -= s*t[(u*x + v*y) % D]
+                    return z % (8*D) == 0 and (e < 0 or z >= 0)
+                if all(passes(x, y) for x in range(-M-1, M+2)
+                       for y in range(-abs(N)-1, abs(N)+2)):
+                    yield e, s
+
+
+def lens(p, x):
+    """4p times the lens-space correction term, x centered at spin."""
+    i = (x + (p+1)//2) % p
+    return 2*(i - (p+1)//2)**2 + 2*p*(i % 2 - 1)
+
+
+def peaks(b, p, residue, D):
+    # Only count maxima bracketed on both sides within this finite sample.
+    window = (5*D + p - 1)//p
+    values = (b(residue + p*j) for j in range(-window, window+1))
+    heights = [v for v, group in groupby(values)]
+    return sum(a < x > c for a, x, c in zip(heights, heights[1:], heights[2:]))
+
+
+def tests(t, p, e, s):
+    D = len(t)
+    assert gcd(p, D) == 1
+    units = [a for a in range(p) if gcd(a, p) == 1]
+    generators = [c for c in range(D) if gcd(c, D) == 1]
+    for r, x, u in product(range(D), range(p), range(2)):
+        if (-e*s*p*t[r] + 2*p*D*(u-1) + e*D*lens(p, x)) % (8*p*D):
+            continue
+        for c in generators:
+            def b(m):
+                return (-e*s*p*t[(r+c*m) % D] + 2*m*m
+                        + 2*p*D*((u+m) % 2 - 1))
+            for a in units:
+                # A finite set of necessary grading congruences suffices.
+                if any((b(m)+e*D*lens(p, x+a*m)) % (8*p*D)
+                       for m in range(-2*D, 2*D+1)):
+                    continue
+                count = [0]*p
+                for residue in range(p):
+                    i = (x + a*residue + (p+1)//2) % p
+                    count[i] = peaks(b, p, residue, D)
+                lower = p + 2*sum(count)
+                # If two distinct occupied labels are not adjacent, odd
+                # summands in a positive p/2 surgery need at least two pairs.
+                if e == 1 and any(count[i] and count[j] and
+                                  (i-j) % p not in (0, 1, p-1)
+                                  for i, j in product(range(p), repeat=2)):
+                    lower = max(lower, p+8)
+                yield lower
+
+
+def unit_order(t, min_degree):
+    # For p=1 use no data from the first crossing.
+    D = len(t)
+    answers = []
+    for sign, r, u in product((-1, 1), range(D), range(2)):
+        if (sign*t[r]+2*D*(u-1)) % (8*D):
+            continue
+        for c in range(D):
+            if gcd(c, D) != 1:
+                continue
+            def b(m):
+                return sign*t[(r+c*m) % D] + 2*m*m + 2*D*((u+m) % 2 - 1)
+            if any(b(m) % (8*D) for m in range(-2*D, 2*D+1)):
+                continue
+            assert b(0) == 0 and peaks(b, 1, 0, D) >= 6
+            # At g = b(m)/(4D)-2, there are two separated runs.
+            high = max(b(m)//(4*D)-2 for m in range(1, 2*D)
+                       if b(m-1) < b(m) > b(m+1))
+            assert high >= min_degree
+            answers.append(high)
+    assert answers and min(answers) == min_degree
+
+
+def main():
+    if not __debug__:
+        raise RuntimeError("Run without -O")
+    for n, (D, bound, expected) in table.items():
+        t, w = (correction(PD[n], colour) for colour in (0, 1))
+        assert len(t) == len(w) == D
+        assert any(all(t[i] == -w[a*i % D] for i in range(D))
+                   for a in range(D) if gcd(a, D) == 1)
+        if n in (51, 54, 77):
+            unit_order(t, {51: 8, 54: 6, 77: 4}[n])
+        result = {}
+        for p in range(1, bound, 2):
+            surviving = set(signs(t, p))
+            if not surviving:
+                continue
+            lower = min(h for e, s in surviving for h in tests(t, p, e, s))
+            assert lower >= bound
+            result[p] = lower
+        assert result == expected, (n, result, expected)
+        print(n, D, bound, result)
+
+
+if __name__ == "__main__":
+    main()
 ```
