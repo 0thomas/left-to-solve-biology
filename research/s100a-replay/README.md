@@ -1,6 +1,6 @@
 # S100a on the square lattice
 
-**Partial native replay.** This snapshot records 188 of the 245 width-ten jobs. The geometric enumeration is complete. The supplied placement logs still leave 34,200,871,531 strip pairs outside this snapshot. The recorded jobs alone do not establish optimality.
+**Partial native replay.** This snapshot records 195 of the 245 width-ten jobs. The geometric enumeration is complete. The supplied placement logs still leave 20,033,491,415 strip pairs outside this snapshot. The recorded jobs alone do not establish optimality.
 
 The [benchmark](https://lefttosolve.com/biology/p/hp-2d-square-benchmark-100mers) uses 100 sites, a self-avoiding square-lattice walk and one unit of energy gained per **nonconsecutive** HH lattice edge. The walk from [mrcoven94, #472](https://github.com/lefttosolve-bio/left-to-solve-biology/pull/472) attains 48 contacts. [The witness check](records/positive.txt) gives the 99 moves, the sequence and the count.
 
@@ -14,19 +14,19 @@ A fold with 49 or more contacts must have H half-perimeter at most 22. Mark the 
 | --- | --- | --- |
 | [Disconnected marked set](disconnected.md) | Component area bounds, row recurrence and color constraints | All 96 remaining colored layouts fail the flank test |
 | [11 by 11 H box](square.md) | Interval profiles and exhaustive placement of the marks | 838,309,081 layouts after symmetry and quotas, zero placements |
-| [Shorter H side at most ten](method.md) | Two strips joined at a unique cut, then placement and exact ordinary-P routing | 110,835,422,543 of 145,036,294,074 strip pairs in the recorded placement search |
+| [Shorter H side at most ten](method.md) | Two strips joined at a unique cut, then placement and exact ordinary-P routing | 125,002,802,659 of 145,036,294,074 strip pairs in the recorded placement search |
 
 [The coverage audit](counts.md) restores translations and reflections and obtains 446,006,231,418 row paths, including 434,193,753,394 at half-perimeter 22. These numbers agree exactly with [bigdog69-lab's earlier computation](https://github.com/lefttosolve-bio/left-to-solve-biology/issues/775#issuecomment-7731185533). This is an independent count by a different enumeration. Agreement on the number of paths does not verify the later placement tests.
 
-The supplied placement logs cover **188 of 245 keys**. After the geometric tests there are 66,314,293,975 layouts counted with multiplicities. The search records the H masks it admits, then an independent Python program rebuilds all possible placements of the flanking P and the H chain on each distinct H set. The last step enumerates ordinary P routes as self-avoiding walks in the full lattice. See [the execution notes](execution.md) for file formats, the A = 36 trace and the optional symmetry tests.
+The supplied placement logs cover **195 of 245 keys**. After the geometric tests there are 74,671,209,635 layouts counted with multiplicities. The search records the H masks it admits, then an independent Python program rebuilds all possible placements of the flanking P and the H chain on each distinct H set. The last step enumerates ordinary P routes as self-avoiding walks in the full lattice. See [the execution notes](execution.md) for file formats, the A = 36 trace and the optional symmetry tests.
 
-On **50 distinct H sets**, the independent checker examines **75 assignments** and finds **zero self-avoiding completions**. A second solver reconstructs the same set of 64-position assignments. In every assignment, **two ordinary P positions must coincide**. This holds even if ordinary steps may revisit sites. Just 6 of the 36 ordinary positions suffice for the conflicts below. See [the argument](forced.md) and [the full coordinates](records/forced.txt). The table counts one forced pair per assignment.
+On **53 distinct H sets**, the independent checker examines **81 assignments** and finds **zero self-avoiding completions**. A second solver reconstructs the same set of 64-position assignments. In every assignment, **two ordinary P positions must coincide**. This holds even if ordinary steps may revisit sites. Just 6 of the 36 ordinary positions suffice for the conflicts below. See [the argument](forced.md) and [the full coordinates](records/forced.txt). The table counts one forced pair per assignment.
 
 | Forced pair | Assignments rejected |
 | --- | ---: |
 | P6 and P14 | 5 |
 | P12 and P96 | 32 |
-| P14 and P96 | 36 |
+| P14 and P96 | 42 |
 | P29 and P35 | 2 |
 
 ## Reproduce

@@ -1,4 +1,4 @@
 Published S100a fold has 100 distinct sites and 48 nonbonded HH contacts.
 All 36 ordinary positions of the control lie in the computed domains.
 Direct placement retained all 64 marked coordinates of the 48-contact control.
-Same assignments on 50 layouts with 75 distinct marked assignments.
+Same assignments on 53 layouts with 81 distinct marked assignments.

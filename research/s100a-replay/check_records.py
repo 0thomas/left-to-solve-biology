@@ -10,6 +10,7 @@ from driver import audit, check_logs, pairs, raw_masks
 from historical.recover36 import read
 
 from gather import collect
+from near_misses import check as near_misses
 
 
 def main(allow_partial=False):
@@ -39,6 +40,7 @@ def main(allow_partial=False):
     )
     assert f"Count {n}\n" in (root / "collisions.txt").read_text()
     check_pairs(root)
+    near_misses(root)
     short = (root / "forced.txt").read_text().splitlines()
     assert len(short) == n + 1
     assert short[-1].startswith(f"Layouts {len(cores)} assignments {n} forced pairs")

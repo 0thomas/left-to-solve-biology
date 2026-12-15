@@ -23,6 +23,12 @@ The [coordinate log](records/forced.txt) contains one line per assignment, then 
 
 To verify the collisions alone, run `python3 -I check_pairs.py` from this directory. [That script](check_pairs.py) uses ordinary sets of integer pairs. It checks the H masks and contact threshold, the distinctness, colors and adjacent marked bonds, and both singleton domains at the reported site. It needs no native tools. This certificate verifies the rejection of each listed assignment. Enumerating the assignments and covering all H sets are separate required steps.
 
+## A 49-contact example with just one overlap
+
+In [the example with 99 distinct sites](https://github.com/0thomas/left-to-solve-biology/blob/1c281da01e6be12f40f95b3b5982e4136c943cc9/notes/hp-2d-square-benchmark-100mers/0thomas-5.md), the recorded orientation puts H7 at (7,5), H10 at (7,8) and H16 at (7,4). The only neighbor of H7 outside K is (8,5). Thus P6 must use it. Looking two steps backward from H16, the possible P14 sites are (8,3), (8,5) and (9,4). Their Manhattan distances from H10 are six, four and six, respectively. P14 has only four steps from H10. It must use (8,5) as well.
+
+This gives a short reason why no change to the ordinary P routes repairs that example while keeping the 64 marks in place. [The example checker](near_misses.py) matches those marks and the marks of a [second example with six repeated sites](https://github.com/0thomas/left-to-solve-biology/blob/1a2aacdb2b721698fe8477e4d8bb567e0abd9df0/notes/hp-2d-square-benchmark-100mers/0thomas-3.md) to the coordinates in the record. Both examples are invalid folds. In the second one the recorded pair is P12 and P96.
+
 ## How few positions suffice for this test?
 
 A single list of P indices covers the recorded assignments if, for every assignment, two indices in the list have the same singleton domain. The coordinate checker computes the smallest such list. It also identifies examples with **exactly** the following pairs of equal singleton domains, after testing all 36 positions.

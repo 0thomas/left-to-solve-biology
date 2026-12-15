@@ -12,6 +12,7 @@ from pathlib import Path
 from check_pairs import check as check_pairs
 from endcheck import check
 from gather import collect
+from near_misses import check as near_misses
 
 if not __debug__:
     raise RuntimeError("Run with assertions enabled")
@@ -224,6 +225,7 @@ def main():
             run(py + [program + ".py"], folder / (program + ".txt"), stdin=inputs)
 
     check_pairs(folder)
+    near_misses(folder)
     original = raw_masks([Path("records/scan.txt")])
     replay = raw_masks(paths)
     assert set(replay) == set(targets)
