@@ -14,6 +14,9 @@ positive endemic equilibrium for its parameters, and unfolds to three small
 limit cycles by varying just that triple. We also obtain sharp universal
 thresholds for two dimensionless rate ratios.
 
+Section 7 also traps three distinct hyperbolic cycles for an explicit
+one-parameter family arbitrarily close to a rational example.
+
 This is local Hopf cyclicity. It does not bound large cycles, cycles from
 other types of singularities or the behavior of any real epidemic.
 
@@ -23,8 +26,8 @@ interval charts and an isolated example. I reproduced that run at commit
 `f30e123`. The Liénard idea and odd-coefficient obstruction are credited to
 @ryouiki's desk note #3264 as summarized in reviews #3265 and #6523
 (@n-shevko). Note #10245 reported numerical evidence on the sign. Here the
-full locus, fixed-rate uniqueness and rank, sharp thresholds and rational
-calculation are derived below. The program uses no source code or numerical
+full locus, fixed-rate uniqueness and rank, sharp thresholds and explicit
+three-cycle certificate are derived below. The program uses no source code or numerical
 inputs from either open PR.
 
 ## 1. Reduction and units
@@ -33,7 +36,7 @@ Write $m_0=d_{\rm orig}+\mu_{\rm orig}$ and let $i$ be the original endemic
 value of $I$. Use time $m_0 t_{\rm orig}$ and divide populations by $i$.
 The rates $d,\mu,\delta$ are divided by $m_0$, the recruitment $b$ by
 $i m_0$, and $k,\beta,\alpha$ are multiplied by $i/m_0,i,i^2$ respectively.
-In the new units $d+\mu=I_*=1$. Define
+In the new units $d+\mu=I_{\star}=1$. Define
 
 $$
 p=d+\delta,\qquad \lambda=\mu/p,\qquad
@@ -43,7 +46,7 @@ $$
 
 The sum $N=S+I+R$ satisfies $N'=b-dN$, so every periodic orbit is on
 $N=b/d$. On this invariant plane the equilibrium has
-$(S_*,I_*,R_*)=(1/K,1,\lambda)$. With $x=I-1$, $y=R-\lambda$ put
+$(S_{\star},I_{\star},R_{\star})=(1/K,1,\lambda)$. With $x=I-1$, $y=R-\lambda$ put
 
 $$
 V(x)=1-rx+Ax^2,\qquad q(x)=V(x)/(1+x).
@@ -171,7 +174,7 @@ p&=\frac{2r}{2+Y},\qquad K=r-p,\qquad
 \end{aligned}
 $$
 
-Use precisely the domain below.
+The parameters satisfy all five inequalities below.
 
 $$
 X>0,\quad Y>0,\quad E>0,\quad 5X+Y<1,\quad 0<1-p\lambda<p.
@@ -180,8 +183,7 @@ $$
 Indeed $4A/r^2=4/W$, so the fourth inequality is exactly incidence
 admissibility. Conversely these formulas give $T=pA/u>0$, all the rate
 conditions, trace zero and $P=M=0$. Thus $F=H=0$ and the point has order
-three. There are no forgotten divisions by zero. The parametrization is
-one-to-one because the definitions recover $X,Y$.
+three. The parametrization is one-to-one because the definitions recover $X,Y$.
 
 At each such point $L<0$, $c=h/L<0$ and $B=3C/(5L-2)<0$.
 The degree-five coefficient above is **positive**, so the focus is stable.
@@ -214,7 +216,8 @@ $$
 
 Writing $d_1=\lambda(1+3X)-1$, one has $Y'=-6(\lambda+1)/d_1^2<0$,
 $(XY)'>0$ and $5+Y'>0$. For instance the last two numerators after
-multiplication by $d_1^2$ have nonnegative coefficients and positive constants in $X,\lambda-5$.
+multiplication by $d_1^2$ have nonnegative coefficients and positive
+constant terms in $X,\lambda-5$.
 So $5X+Y$ increases from below one to one at $a$ and $E$ strictly
 decreases from one. The allowable $X$ run up to the earlier of $a$ and
 the first zero of $E$. Throughout that interval $\mathcal P'(X)>0$,
@@ -240,7 +243,7 @@ The infimum of $\lambda$ occurs in the limit at $U(\Lambda+1)=1$.
 The supremum of $p$ is the crossing at $U\Lambda=1$. Both crossings
 are in $(0,1/20)$, and each can be approached from the open domain.
 The program brackets both roots and propagates rational endpoints by
-monotonicity. The two necessary bounds alone do not replace the test.
+monotonicity. Use the joint test above to check a particular pair of rates.
 
 ## 5. Transversality and small cycles
 
@@ -292,7 +295,7 @@ and each nearby cycle gives two roots, one on either ray of the section
 (the angular speed stays positive and the one-turn map is increasing).
 So at most $j$ such cycles bifurcate.
 
-## 6. Rational witness and verification
+## 6. A rational witness
 
 For $X=1/51$, $Y=2/3$, the formulas give
 
@@ -305,36 +308,141 @@ The equilibrium is $(43/2,1,61/9)$. Direct substitution gives
 $\tau=0$, $T=136/5547$, and the three successive odd coefficients are
 $0,0,24639953/543637222214$.
 
-A second calculation at this point works directly with the original
-planar field multiplied by $V$, in coordinates $x,\xi=Ky-px$. It uses
+## 7. A second, constructive check by trapping three periodic orbits
+
+This section locates and counts the cycles for an explicit family. All decimals below denote exact rationals.
+For **every** $0<\varepsilon\le 10^{-4}$ put $Z=\varepsilon^2$.
+Keep $p=6/43$, $\mu=122/129$, and use the inverse formulas of Section 1 with
 
 $$
 \begin{aligned}
-x'&=-(1+x)(\xi+Ax^2),\\
-\xi'&=V(x)(Tx-p\xi)-p x'.
+K&=2/43-(11997/30000)Z,\qquad A=17/1849-(1711/30000)Z,\\
+\tau&=9Z^3,\qquad r=p+K+\tau,\qquad h_0=p+\tau/2.
 \end{aligned}
 $$
 
-Starting with $H_2=T x^2+\xi^2$, the program chooses homogeneous
-$H_3,\ldots,H_8$ to give
+Keep $x,y$ as in Section 1. In this section set $v=Ky-h_0x$, $T_0=K\mu-h_0^2$,
+$M_0=K\mu-ph_0$ and $E_0=T_0x^2+v^2$. Multiplying the original planar
+field by $V$ gives the polynomial equations
 
 $$
-\frac{d}{dt}\sum_{n=2}^8 H_n
-=\ell_1 H_2^2+\ell_2 H_2^3+\ell_3 H_2^4+O(\|(x,\xi)\|^9).
+x'=(1+x)(\tau x/2-v-Ax^2),\qquad
+v'=V(x)(M_0x-pv)-h_0x'.
 $$
 
-For the degree-$n$ coefficients $h_j$ of $x^{n-j}\xi^j$, the linear
-part acts by $T(j+1)h_{j+1}-(n-j+1)h_{j-1}$, with out-of-range entries
-zero. At even degrees set $h_0=0$ and solve for $\ell_{n/2-1}$, at odd
-degrees solve for $h_0$. Each final row is checked exactly. This gives
-$\ell_1=\ell_2=0$, $\ell_3=-195670215/814415872$, independently
-confirming order and sign at the example.
+**Claim.** There are exactly three cycles contained in $E_0\le16Z$,
+two attracting and one repelling, all hyperbolic. These ellipses shrink
+to the witness. The program checks $1/25<K<1$, $0<h_0<1$, $A>0$,
+$4A>r^2$, $T_0>1/49$. Here $|x|\le28\varepsilon$ and
+$|y|\le25(4+28)\varepsilon$, so the whole region is inside $S,I,R>0$.
 
-Run **python3 -I run.py**. The only output is the JSON interval. The
-calculation uses sparse polynomials over exact rational numbers and
-rational bisection. Every equality is checked on coefficients or rational
-numbers. No rounding, sampled boxes, numerical root estimates or
-external packages enter the proof. Truncation at degree five suffices
-because $G(x)=x^2+O(x^3)$ and the fifth odd coefficient cannot vanish
-on the common zero set. The analytic return-map arguments and the
-interpretation of the sign identities above are for human review.
+### Polynomial certificate
+
+The program constructs a polynomial $H_{\star}=E_0+\sum_{n=3}^{14}H_n$
+with $H_n$ homogeneous of degree $n$ in $x,v$. Below $s=E_0/Z$,
+$q_{\star}=H_{\star}/Z$ and $\theta$ is the polar angle of $(\sqrt{T_0}x,v)$.
+Put $\mathcal D=s\partial_s$ holding $\theta,\varepsilon$ fixed. Define
+
+$$
+U=H_{\star}/E_0,\qquad B_{\star}=(xv'-vx')/E_0,\qquad
+F_{\star}=\frac{H_{\star}'}{\varepsilon^6 E_0}.
+$$
+
+The comparison cubic is
+
+$$
+P_{\star}(s)=9-\frac{337841859963}{28900000000}s
++\frac{993386043}{295936000}s^2-\frac{195670215}{814415872}s^3.
+$$
+
+On $0<s\le16$ the code checks the following uniform bounds.
+
+| Function $G$ | Bound for $\lvert G\rvert$ | Bound for $\lvert\mathcal D G\rvert$ |
+|---|---|---|
+| $U-1$ | $1/200$ | $1/400$ |
+| $B_{\star}-1$ | $1/200$ | $1/400$ |
+| $F_{\star}-P_{\star}$ | $3/10$ | $1$ |
+
+To construct the polynomial, use successive homogeneous corrections
+based on the rotation $(-v,T_0x)$. At degree $n$ let $R_n$ be the
+contribution from the nonlinear field and already chosen terms.
+For $n=2m$ subtract its angular mean $\ell_{m-1} E_0^m$ on an ellipse.
+The program computes the mean from the integrals of
+$\cos^{2m-2i}\theta\sin^{2i}\theta$. The rotation operator sends the
+coefficient list of $H_n$ in $x^{n-j}v^j$ to
+$T_0(j+1)h_{j+1}-(n-j+1)h_{j-1}$. Invert it against the negative of
+the remaining polynomial by separate recurrences on even and odd indices,
+putting $h_n=0$ for even $n$. Keep powers through $Z^3$ in constructing
+the corrections. At $Z=0$ this gives
+$\ell_1=\ell_2=0$, $\ell_3=-195670215/814415872$, an independent
+check of the witness directly from the planar field.
+
+**The check uses the entire polynomial.** The program recomputes the full derivative $\nabla H_{\star}\cdot(x',v')$ up to its
+actual degree 16 with all powers of $Z$ retained, and subtracts
+$\varepsilon^6 E_0 P_{\star}(E_0/Z)$. The angular and level errors are computed
+in the same way. To bound any resulting term
+$c Z^i x^{n-j}v^j\varepsilon^a/E_0$ use
+
+$$
+|c|\frac{7^{n-j}}{2^{\min(j,n-j)}}\,4^{n-2}
+(10^{-4})^{2i+n-2+a}.
+$$
+
+Indeed $|x|\le7\sqrt{E_0}$, $|v|\le\sqrt{E_0}$,
+$2|xv|\le7E_0$ and $\sqrt{E_0}\le4\varepsilon$.
+Here $a=-6$ for the radial speed and zero otherwise. The program rejects
+any negative exponent after terms are collected. Applying $\mathcal D$
+multiplies each term by $(n-2)/2$. Summing these bounds proves the table,
+including all truncation errors.
+
+### Why these checks count cycles
+
+Since $U+\mathcal D U>0$, $q_{\star}=sU$ increases strictly on each ray.
+All levels through $q_{\star}=9.5$ exist on every ray, and the disk has
+$q_{\star}<17$. Angular speed is $\sqrt{T_0}B_{\star}>0$. For a $q_{\star}$ interval $[a,b]$
+use the containing $s$ interval $[200a/201,\min(200b/199,16)]$.
+On each such interval the program checks cubic bounds by the four
+Bernstein coefficients. Their convex hull contains all values, since
+the Bernstein basis is nonnegative and sums to one.
+
+| $q_{\star}$ range | Polynomial check | Consequence |
+|---|---|---|
+| $(0,0.9]$ | $P_{\star}>1/2$ | outward |
+| $[0.9,1.2]$ | $\mathcal D P_{\star}<-5$ | one attracting cycle |
+| $[1.2,3.6]$ | $P_{\star}<-1/2$ | inward |
+| $[3.6,4.1]$ | $\mathcal D P_{\star}>5$ | one repelling cycle |
+| $[4.1,8.7]$ | $P_{\star}>1/2$ | outward |
+| $[8.7,9.5]$ | $\mathcal D P_{\star}<-5$ | one attracting cycle |
+| $[9.5,17]$ inside the disk | $P_{\star}<-1/2$ | inward |
+
+On each of the three annuli the code also checks $|P_{\star}|<6$. The scalar equation
+
+$$
+\frac{d\log q_{\star}}{d\theta}=
+\frac{\varepsilon^6}{\sqrt{T_0}}\frac{F_{\star}}{U B_{\star}}
+$$
+
+has a right side strictly monotone in $\log q_{\star}$ with the sign of
+$\mathcal D P_{\star}$. In fact $|\mathcal D\log(UB_{\star})|<1/199$ and $|F_{\star}|<7$,
+so the derivative with respect to $\log q_{\star}$ has the sign of
+$\mathcal D F_{\star}-F_{\star}\mathcal D\log(UB_{\star})$. This last expression differs
+from $\mathcal D P_{\star}$ by less than $1+7/199$.
+
+The inner and outer annuli are invariant forward, and the middle one
+backward. In that time direction the one-turn map in $\log q_{\star}$ maps a
+closed interval into itself. Its derivative is the exponential of the
+integrated scalar derivative, strictly between zero and one. This proves
+existence, uniqueness and hyperbolicity in each annulus. A cycle cannot
+cross a level with strict one-way flow or lie in a gap with strictly
+monotone $q_{\star}$. This excludes all other cycles contained in the disk.
+
+## 8. Reproduction and scope of the check
+
+Run `python3 -I run.py`. The only output is the JSON interval. The
+calculation uses sparse polynomials over exact rationals, rational
+bisection and absolute coefficient bounds. No floating point, numerical
+integration, external packages or sampled boxes enter the proof. In
+Section 2 the fifth odd coefficient suffices because the first three
+cannot vanish together. In Section 7 all remaining polynomial terms
+are explicitly bounded. The reduction, analytic return-map arguments and
+interpretation of the sign checks above are for human review.

@@ -1,7 +1,7 @@
-"""Exact weak-focus and fixed-rate unfolding certificate for the Lu et al. SIRS field.
+"""Sharp weak-focus and explicit three-cycle certificate for the Lu et al. SIRS field.
 
 See README.md for the analytic steps and the dictionary of variables.  Every
-identity is checked coefficient by coefficient over Q.  No third-party packages,
+polynomial check uses rational coefficients. No third-party packages,
 sampling, tolerance or floating-point arithmetic are needed.
 """
 
@@ -226,52 +226,201 @@ def sharp_thresholds():
           "sharp upper threshold for p")
 
 
-def direct_witness(p, mu, K, A):
-    """Second calculation directly on the polynomial planar field at the witness."""
-    T, r = K*mu-p*p, p+K
-    # In (x, v=Ky-px) after multiplying the original field by V, the
-    # linear part is (-v, T*x). Entry j of a degree n list multiplies
-    # x^(n-j)*v^j. Nonlinear parts of x' and v' have degrees 2 and 3.
-    parts = {2: ([-A, -1], [p*A-r*T, p*(1+r)]),
-             3: ([-A], [A*(T+p), -p*A])}
-    energy = {2: [T, 0, Q(1)]}
-    focus = []
-    for n in range(3, 9):
-        rem = [Q(0)]*(n+1)
-        for k, (dx, dv) in parts.items():
-            m = n+1-k
-            for j, a in enumerate(energy.get(m, [])):
-                if m > j:
-                    for i, b in enumerate(dx):
-                        rem[i+j] += (m-j)*a*b
-                if j:
-                    for i, b in enumerate(dv):
-                        rem[i+j-1] += j*a*b
+# The additional constructive certificate. Its coefficient polynomials use just
+# the single letter Z, standing for epsilon^2. The short Taylor divisions are
+# ONLY for constructing H. The final estimate uses full polynomial products.
 
-        def solve(free):
-            # For odd n choose the x^n coefficient. For even n set that
-            # coefficient to zero and choose the next focus constant.
-            rhs = [-v for v in rem]
-            if n % 2 == 0:
-                for i in range(n//2+1):
-                    rhs[2*i] += free*comb(n//2, i)*T**(n//2-i)
-            h = [free if n % 2 else Q(0)]
-            for j in range(n):
-                prev = (n-j+1)*h[j-1] if j else 0
-                h.append((rhs[j]+prev)/((j+1)*T))
-            return h, -h[n-1]-rhs[n]
+def coeff(p, i):
+    return Poly.lift(p).terms.get("Z"*i, Q(0))
 
-        # The last row is affine in the free parameter.
-        a = solve(Q(0))[1]
-        slope = solve(Q(1))[1]-a
-        check(slope != 0, "homological equation")
-        value = -a/slope
-        energy[n], residual = solve(value)
-        check(residual == 0, "last homological row")
+
+def short(numerator, denominator=1):
+    """Polynomial through Z^3 of a power series quotient."""
+    c = coeff(denominator, 0)
+    check(c != 0, "regular formal division")
+    a = [coeff(numerator, i)/c for i in range(4)]
+    b = [coeff(denominator, i)/c for i in range(4)]
+    return Poly({"Z"*i: v for i, v in enumerate(quotient(a, b, 3))})
+
+
+def derivative(n, field, energy):
+    """Homogeneous degree n of grad(H) dot field, in variables x and v.
+
+    Entry j of each list for degree m is the coefficient of x^(m-j) v^j.
+    The input may include the linear part (check) or omit it (construction).
+    """
+    result = [Poly.lift(0)]*(n+1)
+    for k, (dx, dv) in field.items():
+        m = n+1-k
+        for j, a in enumerate(energy.get(m, [])):
+            if m > j:
+                for i, b in enumerate(dx):
+                    result[i+j] += (m-j)*a*b
+            if j:
+                for i, b in enumerate(dv):
+                    result[i+j-1] += j*a*b
+    return result
+
+
+def build_energy(T, nonlinear):
+    """Construct H through degree 14 using rotation with quadratic E=T*x^2+v^2."""
+    energy = {2: [T, 0, 1]}
+    focus = {}
+    for n in range(3, 15):
+        rem = derivative(n, nonlinear, energy)
+        rhs = [-v for v in rem]
         if n % 2 == 0:
-            focus.append(value)
-    check(focus == [0, 0, Q(-195670215, 814415872)], "raw field cross-check")
-    return next(order for order, value in enumerate(focus, 1) if value)
+            # Remove the average over the ellipse. The weight is the mean
+            # of cos(theta)^(n-2i) sin(theta)^(2i) over a whole turn.
+            m = n//2
+            weight = Q(comb(2*m, m), 4**m)
+            avg = 0
+            for i in range(m+1):
+                avg += weight * rem[2*i] * T**i
+                if i < m:
+                    weight *= Q(2*i+1, 2*m-2*i-1)
+            focus[m-1] = short(avg, T**m)
+            for i in range(m+1):
+                rhs[2*i] += focus[m-1]*comb(m, i)*T**(m-i)
+        # Rotation sends h to T*(j+1)*h[j+1]-(n-j+1)*h[j-1].
+        # Solve the two parities separately, setting h[n]=0 when n is even.
+        # Index n+1 also gives the zero boundary value h[-1].
+        h = [Poly.lift(0)]*(n+2)
+        for j in range(0, n, 2):
+            h[j+1] = short(rhs[j]+(n-j+1)*h[j-1], (j+1)*T)
+        for j in range(n if n % 2 else n-1, 0, -2):
+            h[j-1] = short((j+1)*T*h[j+1]-rhs[j], n-j+1)
+        energy[n] = h[:-1]
+    return energy, focus
+
+
+EPS = Q(1, 10000)
+
+
+def magnitude(poly, power=0):
+    """Absolute coefficient sum after Z=epsilon^2, times epsilon^power."""
+    total = Q(0)
+    for word, c in Poly.lift(poly).terms.items():
+        check(set(word) <= {"Z"}, "univariate bound")
+        exponent = 2*len(word)+power
+        check(exponent >= 0, "unresolved singular term")
+        total += abs(c)*EPS**exponent
+    return total
+
+
+def relative_bound(row, power=0):
+    """Bound a homogeneous row divided by E, times epsilon^power, on E<=16Z."""
+    n = len(row)-1
+    total = Q(0)
+    for j, c in enumerate(row):
+        # Pair min(n-j,j) factors using 2*abs(x*v) <= 7 E.
+        weight = Q(7**(n-j), 2**min(n-j, j))
+        total += weight*magnitude(c, power+n-2)
+    return 4**(n-2)*total
+
+
+def positive_on_segment(poly, label):
+    check(coeff(poly, 0) > magnitude(poly-coeff(poly, 0)), label)
+
+
+def family(p, mu, K0, A0):
+    Z, = variables("Z")
+    K = K0-Q(11997, 30000)*Z
+    A = A0-Q(1711, 30000)*Z
+    tau = 9*Z**3
+    r = p+K+tau
+    h = p+tau/2
+    T = K*mu-h**2
+    M = K*mu-p*h
+    positive_on_segment(K-Q(1, 25), "K lower")
+    positive_on_segment(1-K, "K upper")
+    positive_on_segment(A, "A")
+    positive_on_segment(4*A-r**2, "admissible incidence")
+    positive_on_segment(T-Q(1, 49), "energy lower")
+    positive_on_segment(1-h, "coordinate shear")
+    # x=I-1, y=R-mu/p, v=Ky-hx. Multiply the original field by V.
+    nonlinear = {2: ([tau/2-A, -1], [h*(A-tau/2)-r*M, r*p+h]),
+                 3: ([-A], [A*(M+h), -p*A])}
+    field = {1: ([tau/2, -1], [T, tau/2]), **nonlinear}
+    x, v = variables("xv")
+    dx = (1+x)*(tau*x/2-v-A*x**2)
+    dv = (1-r*x+A*x**2)*(M*x-p*v)-h*dx
+    for component, expression in enumerate((dx, dv)):
+        rebuilt = sum(c*x**(k-j)*v**j for k, pair in field.items()
+                      for j, c in enumerate(pair[component]))
+        equal(rebuilt, expression, "unfolded planar field")
+    energy, focus = build_energy(T, nonlinear)
+    leading = [coeff(focus[j], 0) for j in range(1, 4)]
+    check(leading == [0, 0, Q(-195670215, 814415872)], "raw field at zero")
+    cubic = [Q(9), coeff(focus[1], 2), coeff(focus[2], 1), leading[2]]
+    check(cubic == [9, Q(-337841859963, 28900000000),
+                    Q(993386043, 295936000), Q(-195670215, 814415872)],
+          "cubic in the certificate")
+    # Every check below is on exact, untruncated polynomials.
+    u0 = u1 = b0 = b1 = f0 = f1 = Q(0)
+    for n, row in energy.items():
+        if n > 2:
+            bound = relative_bound(row)
+            u0 += bound
+            u1 += bound*Q(n-2, 2)
+    for k, (dx, dv) in nonlinear.items():
+        # x v' - v x' = E plus these degree k+1 terms.
+        rotation = [Poly.lift(0)]*(k+2)
+        for j, c in enumerate(dv):
+            rotation[j] += c
+        for j, c in enumerate(dx):
+            rotation[j+1] -= c
+        bound = relative_bound(rotation)
+        b0 += bound
+        b1 += bound*Q(k-1, 2)
+    for n in range(2, 17):
+        row = derivative(n, field, energy)
+        # Subtract epsilon^6 E times the cubic evaluated at E/epsilon^2.
+        if n % 2 == 0 and n <= 8:
+            m = n//2
+            for i in range(m+1):
+                row[2*i] -= cubic[m-1]*Z**(4-m)*comb(m, i)*T**(m-i)
+        bound = relative_bound(row, -6)
+        f0 += bound
+        f1 += bound*Q(n-2, 2)
+    check(u0 < Q(1, 200) and u1 < Q(1, 400), "star-shaped levels")
+    check(b0 < Q(1, 200) and b1 < Q(1, 400), "rotation")
+    check(f0 < Q(3, 10) and f1 < 1, "radial error")
+    return count_annuli(cubic)
+
+
+def bernstein(cubic, a, b):
+    """Cubic Bernstein coefficients on [a,b], computed from endpoint derivatives."""
+    a0, a1, a2, a3 = cubic
+
+    def value(x):
+        return a0+x*(a1+x*(a2+x*a3))
+
+    def slope(x):
+        return a1+x*(2*a2+x*3*a3)
+
+    return (value(a), value(a)+(b-a)*slope(a)/3,
+            value(b)-(b-a)*slope(b)/3, value(b))
+
+
+def count_annuli(cubic):
+    # q=H/Z and s=E/Z. The domain s<=16 has q<17.
+    levels = list(map(Q, ("0", "0.9", "1.2", "3.6", "4.1", "8.7", "9.5", "17")))
+    log_deriv = [i*c for i, c in enumerate(cubic)]
+    count, direction = 0, 1
+    for i, (lo, hi) in enumerate(zip(levels, levels[1:])):
+        a, b = lo*200/201, min(hi*200/199, Q(16))
+        check(0 <= a < b, "nonempty band")
+        values = bernstein(cubic, a, b)
+        if i % 2 == 0:
+            check(min(direction*v for v in values) > Q(1, 2), "gap sign")
+        else:
+            slopes = bernstein(log_deriv, a, b)
+            check(max(map(abs, values)) < 6, "band magnitude")
+            check(min(-direction*v for v in slopes) > 5, "band monotonicity")
+            count += 1
+            direction *= -1
+    return count
 
 
 def witness():
@@ -297,8 +446,9 @@ def witness():
     odd = residuals(L, B, C, c, h)
     check(odd == (0, 0, Q(24639953, 543637222214)), "order-three witness")
     order = next(j for j, value in enumerate(odd, 1) if value)
-    check(direct_witness(p, m, K, A) == order, "two methods agree")
-    return order
+    cycles = family(p, m, K, A)
+    check(cycles == order, "two methods agree")
+    return cycles
 
 
 def enclosure():
